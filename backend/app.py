@@ -1,9 +1,20 @@
+import os
+from dotenv import load_dotenv
+from flask_sqlalchemy import SQLAlchemy
 from flask import Flask
 from flask_cors import CORS
 from routes import api
 
+load_dotenv()
+
 app = Flask(__name__)
 CORS(app)  # autorise React à appeler l’API
+
+# Configuration de la base de données
+app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL')
+app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
+db = SQLAlchemy(app)
 
 app.register_blueprint(api)
 
