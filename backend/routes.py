@@ -1,5 +1,5 @@
 from flask import Blueprint, jsonify
-from models import User
+from models import Utilisateur
 
 api = Blueprint("api", __name__)
 
@@ -9,8 +9,5 @@ def home():
 
 @api.route("/api/users", methods=["GET"])
 def get_users():
-    users = [
-        User("admin@school.com"),
-        User("student@school.com")
-    ]
-    return jsonify([u.email for u in users])
+    utilisateurs = Utilisateur.query.all()
+    return jsonify([u.identifiant for u in utilisateurs])
