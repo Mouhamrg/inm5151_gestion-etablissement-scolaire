@@ -82,3 +82,43 @@ def changer_mot_de_passe(user_id):
 @api.route("/api/logout", methods=["POST"])
 def logout():
     return jsonify({"message": "Déconnexion réussie"}), 200
+
+# ============================================
+# CU-03 : Créer un compte utilisateur
+# ============================================
+@api.route("/api/users", methods=["POST"])
+def creer_utilisateur():
+    data = request.json
+
+    # Vérifier les champs obligatoires
+    if not data.get('identifiant') or not data.get('role'):
+        return jsonify({"erreur": "Identifiant et rôle requis"}), 400
+
+    # Vérifier que le rôle est valide
+    roles_valides = ['admin', 'enseignant', 'eleve', 'parent']
+    if data['role'] not in roles_valides:
+        return jsonify({"erreur": f"Rôle invalide. Choisir parmi: {roles_valides}"}), 400
+
+    # Vérifier si l'identifiant existe déjà
+    user_existant = Utilisateur.query.filter_by(identifiant=data['identifiant']).first()
+    if user_existant:
+        return jsonify({"erreur": "Cet identifiant existe déjà"}), 409
+
+    # Créer le mot de passe temporaire
+    mot_de_passe_temp = "temp1234"
+
+    # Créer l'utilisateur
+    nouveau_user = Utilisateur(
+        identifiant=data['identifiant'],
+        mot_de_passe=mot_de_passe_temp,
+        role=data['role'],
+        premiere_connexion=True
+    )
+    db.session.add(nouveau_user)
+    db.session.commit()
+
+    return jsonify({
+        "message": "Utilisateur créé avec succès",
+        "user_id": nouveau_user.id,
+        "mot_de_passe_temporaire": mot_de_passe_temp
+    }), 201
