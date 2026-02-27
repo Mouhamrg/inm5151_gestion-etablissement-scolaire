@@ -75,3 +75,10 @@ def changer_mot_de_passe(user_id):
     db.session.commit()
 
     return jsonify({"message": "Mot de passe modifié avec succès"}), 200
+
+# ============================================
+# CU-02 : Se déconnecter
+# ============================================
+@api.route("/api/logout", methods=["POST"])
+def logout():
+    return jsonify({"message": "Déconnexion réussie"}), 200
