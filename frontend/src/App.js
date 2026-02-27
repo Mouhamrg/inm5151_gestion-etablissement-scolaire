@@ -1,6 +1,7 @@
 import { useState } from "react";
 import LoginPage from "./LoginPage";
 import ChangerMotDePasse from "./ChangerMotDePasse";
+import Dashboard from "./Dashboard";
 import "./App.css";
 
 function App() {
@@ -34,13 +35,10 @@ function App() {
   }
 
   return (
-    <div style={{ padding: "2rem", textAlign: "center" }}>
-      <h2>Connexion réussie ✅</h2>
-      <p>Rôle : <strong>{utilisateur.role}</strong></p>
-      <button onClick={() => { setPage("login"); setUtilisateur(null); }}>
-        Se déconnecter
-      </button>
-    </div>
+    <Dashboard
+      utilisateur={utilisateur}
+      onDeconnexion={() => { setPage("login"); setUtilisateur(null); }}
+    />
   );
 }
 
