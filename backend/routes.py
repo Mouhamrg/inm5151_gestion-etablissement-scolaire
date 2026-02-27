@@ -1,4 +1,5 @@
 from flask import Blueprint, jsonify, request
+from database import db
 from models import Utilisateur
 
 api = Blueprint("api", __name__)
@@ -50,3 +51,27 @@ def login():
         "user_id": user.id,
         "role": user.role
     }), 200
+
+# ============================================
+# CU-01 (suite) : Changer mot de passe (première connexion)
+# ============================================
+@api.route("/api/users/<int:user_id>/password", methods=["PUT"])
+def changer_mot_de_passe(user_id):
+    data = request.json
+
+    # Vérifier que le nouveau mot de passe est présent
+    if not data.get('nouveau_mot_de_passe'):
+        return jsonify({"erreur": "Nouveau mot de passe requis"}), 400
+
+    # Chercher l'utilisateur
+    user = Utilisateur.query.get(user_id)
+
+    if not user:
+        return jsonify({"erreur": "Utilisateur non trouvé"}), 404
+
+    # Mettre à jour le mot de passe
+    user.mot_de_passe = data['nouveau_mot_de_passe']
+    user.premiere_connexion = False
+    db.session.commit()
+
+    return jsonify({"message": "Mot de passe modifié avec succès"}), 200
