@@ -145,3 +145,19 @@ def modifier_utilisateur(user_id):
     db.session.commit()
 
     return jsonify({"message": "Utilisateur modifié avec succès"}), 200
+
+# ============================================
+# CU-05 : Supprimer un compte utilisateur
+# ============================================
+@api.route("/api/users/<int:user_id>", methods=["DELETE"])
+def supprimer_utilisateur(user_id):
+    # Chercher l'utilisateur
+    user = Utilisateur.query.get(user_id)
+
+    if not user:
+        return jsonify({"erreur": "Utilisateur non trouvé"}), 404
+
+    db.session.delete(user)
+    db.session.commit()
+
+    return jsonify({"message": "Utilisateur supprimé avec succès"}), 200
