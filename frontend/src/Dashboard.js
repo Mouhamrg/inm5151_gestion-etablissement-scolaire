@@ -1,4 +1,5 @@
 import CreerUtilisateur from "./CreerUtilisateur";
+import logo from "./logoblanc.png";
 
 function Dashboard({ utilisateur, onDeconnexion }) {
   const rolesLabels = {
@@ -21,7 +22,7 @@ function Dashboard({ utilisateur, onDeconnexion }) {
     <div className="dashboard-container">
       <header className="dashboard-header">
         <div className="dashboard-brand">
-          <span className="dashboard-logo">🏫</span>
+          <img src={logo} alt="AGES" className="dashboard-logo" />
           <span className="dashboard-nom">AGES</span>
         </div>
         <div className="dashboard-user">

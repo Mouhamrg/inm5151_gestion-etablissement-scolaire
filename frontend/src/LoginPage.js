@@ -1,4 +1,5 @@
 import { useState } from "react";
+import logo from "./logoblanc.png";
 
 function LoginPage({ onLoginSuccess }) {
   const [identifiant, setIdentifiant] = useState("");
@@ -61,7 +62,7 @@ function LoginPage({ onLoginSuccess }) {
     <div className="login-container">
       <div className="login-card">
         <div className="login-header">
-          <div className="login-logo">🏫</div>
+          <img src={logo} alt="AGES" className="login-logo" />
           <h1 className="login-title">AGES</h1>
           <p className="login-subtitle">Connectez-vous à votre espace</p>
         </div>
