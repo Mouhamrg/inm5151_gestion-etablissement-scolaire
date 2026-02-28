@@ -4,6 +4,7 @@ function LoginPage({ onLoginSuccess }) {
   const [identifiant, setIdentifiant] = useState("");
   const [motDePasse, setMotDePasse] = useState("");
   const [erreur, setErreur] = useState("");
+  const [erreurMotDePasse, setErreurMotDePasse] = useState("");
   const [chargement, setChargement] = useState(false);
 
   const validerEmail = (email) => {
@@ -13,9 +14,15 @@ function LoginPage({ onLoginSuccess }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErreur("");
+    setErreurMotDePasse("");
 
     if (!validerEmail(identifiant)) {
       setErreur("Veuillez entrer une adresse courriel valide.");
+      return;
+    }
+
+    if (!motDePasse) {
+      setErreurMotDePasse("Veuillez renseigner ce champ.");
       return;
     }
 
@@ -57,11 +64,10 @@ function LoginPage({ onLoginSuccess }) {
             <label htmlFor="identifiant">Adresse courriel</label>
             <input
               id="identifiant"
-              type="email"
+              type="text"
               value={identifiant}
               onChange={(e) => setIdentifiant(e.target.value)}
               placeholder="exemple@domaine.com"
-              required
               autoFocus
             />
           </div>
@@ -72,10 +78,10 @@ function LoginPage({ onLoginSuccess }) {
               id="motDePasse"
               type="password"
               value={motDePasse}
-              onChange={(e) => setMotDePasse(e.target.value)}
+              onChange={(e) => { setMotDePasse(e.target.value); setErreurMotDePasse(""); }}
               placeholder="Entrez votre mot de passe"
-              required
             />
+            {erreurMotDePasse && <span className="erreur-champ">{erreurMotDePasse}</span>}
           </div>
 
           {erreur && <div className="erreur-message">{erreur}</div>}
