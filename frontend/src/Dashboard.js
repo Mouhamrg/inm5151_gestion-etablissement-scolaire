@@ -1,3 +1,5 @@
+import CreerUtilisateur from "./CreerUtilisateur";
+
 function Dashboard({ utilisateur, onDeconnexion }) {
   const rolesLabels = {
     admin: "Administrateur",
@@ -40,6 +42,8 @@ function Dashboard({ utilisateur, onDeconnexion }) {
             <strong>{rolesLabels[utilisateur.role] || utilisateur.role}</strong>.
           </p>
         </div>
+
+        {utilisateur.role === "admin" && <CreerUtilisateur />}
       </main>
     </div>
   );
