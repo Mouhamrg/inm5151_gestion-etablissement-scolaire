@@ -1,0 +1,53 @@
+import CreerUtilisateur from "./CreerUtilisateur";
+import logo from "./logoblanc.png";
+
+function Dashboard({ utilisateur, onDeconnexion }) {
+  const rolesLabels = {
+    admin: "Administrateur",
+    enseignant: "Enseignant",
+    eleve: "Élève",
+    parent: "Parent",
+  };
+
+  const handleDeconnexion = async () => {
+    try {
+      await fetch("http://127.0.0.1:5000/api/logout", { method: "POST" });
+    } catch (err) {
+      // Déconnexion côté client même si le serveur est inaccessible
+    }
+    onDeconnexion();
+  };
+
+  return (
+    <div className="dashboard-container">
+      <header className="dashboard-header">
+        <div className="dashboard-brand">
+          <img src={logo} alt="AGES" className="dashboard-logo" />
+          <span className="dashboard-nom">AGES</span>
+        </div>
+        <div className="dashboard-user">
+          <span className="dashboard-role-badge">
+            {rolesLabels[utilisateur.role] || utilisateur.role}
+          </span>
+          <button className="btn-deconnexion" onClick={handleDeconnexion}>
+            Se déconnecter
+          </button>
+        </div>
+      </header>
+
+      <main className="dashboard-main">
+        <div className="dashboard-welcome">
+          <h2>Bienvenue sur AGES</h2>
+          <p>
+            Vous êtes connecté en tant que{" "}
+            <strong>{rolesLabels[utilisateur.role] || utilisateur.role}</strong>.
+          </p>
+        </div>
+
+        {utilisateur.role === "admin" && <CreerUtilisateur />}
+      </main>
+    </div>
+  );
+}
+
+export default Dashboard;
