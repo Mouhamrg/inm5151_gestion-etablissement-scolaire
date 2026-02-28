@@ -6,9 +6,19 @@ function LoginPage({ onLoginSuccess }) {
   const [erreur, setErreur] = useState("");
   const [chargement, setChargement] = useState(false);
 
+  const validerEmail = (email) => {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErreur("");
+
+    if (!validerEmail(identifiant)) {
+      setErreur("Veuillez entrer une adresse courriel valide.");
+      return;
+    }
+
     setChargement(true);
 
     try {
@@ -44,13 +54,13 @@ function LoginPage({ onLoginSuccess }) {
 
         <form onSubmit={handleSubmit} className="login-form">
           <div className="form-group">
-            <label htmlFor="identifiant">Identifiant</label>
+            <label htmlFor="identifiant">Adresse courriel</label>
             <input
               id="identifiant"
-              type="text"
+              type="email"
               value={identifiant}
               onChange={(e) => setIdentifiant(e.target.value)}
-              placeholder="Entrez votre identifiant"
+              placeholder="exemple@domaine.com"
               required
               autoFocus
             />
