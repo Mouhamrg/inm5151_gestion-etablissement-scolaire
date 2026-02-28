@@ -239,3 +239,86 @@
   color: #6b7280;
   font-size: 1rem;
 }
+
+/* ===== SECTION ADMIN ===== */
+.admin-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+  max-width: 500px;
+  margin-top: 1.5rem;
+}
+
+.admin-card-title {
+  margin: 0 0 1.5rem;
+  color: #1a3a5c;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.form-group select {
+  padding: 0.7rem 1rem;
+  border: 1.5px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-family: 'Nunito', sans-serif;
+  background: #fff;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.form-group select:focus {
+  border-color: #2e6da4;
+  box-shadow: 0 0 0 3px rgba(46, 109, 164, 0.15);
+}
+
+.form-group input:disabled,
+.form-group select:disabled {
+  background: #f3f4f6;
+  cursor: not-allowed;
+  color: #9ca3af;
+}
+
+.succes-message {
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  color: #166534;
+  border-radius: 8px;
+  padding: 0.65rem 1rem;
+  font-size: 0.9rem;
+}
+
+.btn-creer {
+  background: #2e6da4;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 0.8rem;
+  font-size: 1rem;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  margin-top: 0.25rem;
+}
+
+.btn-creer:hover:not(:disabled) {
+  background: #1a3a5c;
+}
+
+.btn-creer:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn-creer:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+}
