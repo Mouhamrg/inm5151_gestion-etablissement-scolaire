@@ -4,6 +4,7 @@ function LoginPage({ onLoginSuccess }) {
   const [identifiant, setIdentifiant] = useState("");
   const [motDePasse, setMotDePasse] = useState("");
   const [erreur, setErreur] = useState("");
+  const [erreurIdentifiant, setErreurIdentifiant] = useState("");
   const [erreurMotDePasse, setErreurMotDePasse] = useState("");
   const [chargement, setChargement] = useState(false);
 
@@ -14,10 +15,16 @@ function LoginPage({ onLoginSuccess }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErreur("");
+    setErreurIdentifiant("");
     setErreurMotDePasse("");
 
+    if (!identifiant) {
+      setErreurIdentifiant("Veuillez renseigner ce champ.");
+      return;
+    }
+
     if (!validerEmail(identifiant)) {
-      setErreur("Veuillez entrer une adresse courriel valide.");
+      setErreurIdentifiant("Veuillez entrer une adresse courriel valide.");
       return;
     }
 
@@ -66,10 +73,11 @@ function LoginPage({ onLoginSuccess }) {
               id="identifiant"
               type="text"
               value={identifiant}
-              onChange={(e) => setIdentifiant(e.target.value)}
+              onChange={(e) => { setIdentifiant(e.target.value); setErreurIdentifiant(""); }}
               placeholder="exemple@domaine.com"
               autoFocus
             />
+            {erreurIdentifiant && <span className="erreur-champ">{erreurIdentifiant}</span>}
           </div>
 
           <div className="form-group">
