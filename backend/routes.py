@@ -11,7 +11,11 @@ def home():
 @api.route("/api/users", methods=["GET"])
 def get_users():
     utilisateurs = Utilisateur.query.all()
-    return jsonify([u.identifiant for u in utilisateurs])
+    return jsonify([{
+        "id": u.id,
+        "identifiant": u.identifiant,
+        "role": u.role
+    } for u in utilisateurs])
 
 # ============================================
 # CU-01 : S'authentifier
@@ -161,3 +165,42 @@ def supprimer_utilisateur(user_id):
     db.session.commit()
 
     return jsonify({"message": "Utilisateur supprimé avec succès"}), 200
+
+# ============================================
+# CU-06 : Lier un compte parent à un ou plusieurs élèves
+# ============================================
+@api.route("/api/parents/<int:parent_id>/eleves", methods=["POST"])
+def lier_parent_eleve(parent_id):
+    data = request.json
+
+    # Vérifier que l'élève est fourni
+    if not data.get('eleve_id'):
+        return jsonify({"erreur": "eleve_id requis"}), 400
+
+    # Importer le modèle ParentEleve
+    from models import Parent, Eleve, ParentEleve
+
+    # Vérifier que le parent existe
+    parent = Parent.query.get(parent_id)
+    if not parent:
+        return jsonify({"erreur": "Parent non trouvé"}), 404
+
+    # Vérifier que l'élève existe
+    eleve = Eleve.query.get(data['eleve_id'])
+    if not eleve:
+        return jsonify({"erreur": "Élève non trouvé"}), 404
+
+    # Vérifier si le lien existe déjà
+    lien_existant = ParentEleve.query.filter_by(parent_id=parent_id, eleve_id=data['eleve_id']).first()
+    if lien_existant:
+        return jsonify({"erreur": "Ce lien existe déjà"}), 409
+
+    # Créer le lien
+    nouveau_lien = ParentEleve(
+        parent_id=parent_id,
+        eleve_id=data['eleve_id']
+    )
+    db.session.add(nouveau_lien)
+    db.session.commit()
+
+    return jsonify({"message": "Parent lié à l'élève avec succès"}), 201
