@@ -122,3 +122,26 @@ def creer_utilisateur():
         "user_id": nouveau_user.id,
         "mot_de_passe_temporaire": mot_de_passe_temp
     }), 201
+
+# ============================================
+# CU-04 : Modifier un compte utilisateur
+# ============================================
+@api.route("/api/users/<int:user_id>", methods=["PUT"])
+def modifier_utilisateur(user_id):
+    data = request.json
+
+    # Chercher l'utilisateur
+    user = Utilisateur.query.get(user_id)
+
+    if not user:
+        return jsonify({"erreur": "Utilisateur non trouvé"}), 404
+
+    # Modifier les champs si fournis
+    if data.get('identifiant'):
+        user.identifiant = data['identifiant']
+    if data.get('role'):
+        user.role = data['role']
+
+    db.session.commit()
+
+    return jsonify({"message": "Utilisateur modifié avec succès"}), 200
