@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-function CreerUtilisateur() {
+function CreerUtilisateur({ onUtilisateurCree }) {
   const [role, setRole] = useState("");
   const [identifiant, setIdentifiant] = useState("");
   const [erreurRole, setErreurRole] = useState("");
@@ -62,6 +62,7 @@ function CreerUtilisateur() {
       setSucces(data);
       setRole("");
       setIdentifiant("");
+      if (onUtilisateurCree) onUtilisateurCree();
     } catch (err) {
       setErreur("Impossible de contacter le serveur. Vérifiez que le backend est démarré.");
     } finally {

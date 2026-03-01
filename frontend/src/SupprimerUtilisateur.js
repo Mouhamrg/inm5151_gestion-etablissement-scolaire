@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 
-function SupprimerUtilisateur() {
+function SupprimerUtilisateur({ rafraichir }) {
   const [utilisateurs, setUtilisateurs] = useState([]);
 
   useEffect(() => {
     chargerUtilisateurs();
-  }, []);
+  }, [rafraichir]);
 
   const chargerUtilisateurs = async () => {
     try {
