@@ -4,15 +4,34 @@ Application **full‑stack** :
 - **Backend** : Flask + PostgreSQL (Neon)
 - **Frontend** : React (Create React App)
 - **Tests backend** : pytest (tests unitaires et d'intégration)
+- **Tests frontend** : Jest + React Testing Library (via Create React App)
 
 ---
 
 ### Prérequis
 
-- **Python 3.x**
-- **Node.js + npm**
-- **Git**
-- (recommandé) **WSL** sous Windows pour le backend Python
+- **Python 3.x** – [Téléchargement](https://www.python.org/downloads/)
+- **Node.js + npm** – [Téléchargement LTS](https://nodejs.org/)
+- **Git** – [Téléchargement](https://git-scm.com/downloads)
+- (recommandé) **WSL** sous Windows pour le backend Python – [Documentation Microsoft](https://learn.microsoft.com/windows/wsl/)
+
+---
+
+### Après avoir cloné ou pull le projet
+
+Tout se fait depuis le dossier racine du projet :
+
+```bash
+# Si vous venez de cloner le dépôt
+git clone <URL_DU_DEPOT>
+cd <dossier-du-projet>    # ex. INM5151
+
+# Si le dépôt existe déjà en local
+cd <dossier-du-projet>
+git pull
+```
+
+Ensuite, suivez les sections ci‑dessous pour le **backend** puis le **frontend**.
 
 ---
 
