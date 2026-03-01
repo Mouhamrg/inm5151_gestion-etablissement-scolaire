@@ -48,7 +48,7 @@ function Dashboard({ utilisateur, onDeconnexion }) {
         {utilisateur.role === "admin" && (
           <>
             <CreerUtilisateur />
-            <SupprimerUtilisateur/>
+            <SupprimerUtilisateur utilisateurConnecte={utilisateur}/>
           </>
           )}
       </main>

@@ -391,3 +391,12 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.self-badge {
+  background-color: #e3f2fd;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #1976d2;
+}

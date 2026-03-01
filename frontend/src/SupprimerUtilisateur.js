@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-function SupprimerUtilisateur() {
+function SupprimerUtilisateur({ utilisateurConnecte} ) {
   const [utilisateurs, setUtilisateurs] = useState([]);
 
   useEffect(() => {
@@ -57,14 +57,22 @@ function SupprimerUtilisateur() {
               <span className="role-badge">
                 {user.role}
               </span>
+
+              {utilisateurConnecte.user_id === user.id && (
+                <span className="self-badge">
+                  vous
+                </span>
+              )}
             </div>
 
-            <button
-              className="btn-supprimer"
-              onClick={() => supprimerUtilisateur(user.id)}
-            >
-              Supprimer
-            </button>
+            {utilisateurConnecte.user_id !== user.id && (
+              <button
+                className="btn-supprimer"
+                onClick={() => supprimerUtilisateur(user.id)}
+              >
+                Supprimer
+              </button>
+            )}
           </li>  
         ))}
       </ul>
