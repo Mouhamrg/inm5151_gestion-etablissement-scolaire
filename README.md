@@ -1,70 +1,140 @@
-# inm5151_gestion-etablissement-scolaire
+## Projet INM5151 – Gestion d’établissement scolaire
 
-Avant de commencer, assurez vous d'avoir installé :
-
-- [Python 3.x](https://www.python.org/downloads/)
-- [Node.js et npm](https://nodejs.org/)
-- Git
+Application **full‑stack** :
+- **Backend** : Flask + PostgreSQL (Neon)
+- **Frontend** : React (Create React App)
+- **Tests backend** : pytest (tests unitaires et d'intégration)
 
 ---
 
-## Aprés avoir cloné ou pull le projet
+### Prérequis
+
+- **Python 3.x**
+- **Node.js + npm**
+- **Git**
+- (recommandé) **WSL** sous Windows pour le backend Python
+
+---
 
 ## Backend Flask
 
-## 1. Aller dans le dossier backend:
+### 1. Aller dans le dossier backend
+
 ```bash
 cd backend
 ```
-## 2. Activer l'environnement virtuel:
- - Linux/Mac
+
+### 2. Créer / activer l’environnement virtuel
+
+- **Sous WSL / Linux / macOS**
+
 ```bash
+python3 -m venv venv      # si le venv n’existe pas encore
 source venv/bin/activate
 ```
 
- - Windows Powershell
-```Powershell
-.\venv\Scrpts\activate
+- **Sous Windows PowerShell**
+
+```powershell
+python -m venv venv       # si le venv n’existe pas encore
+.\venv\Scripts\activate
 ```
-## 3. Installer les dépendances Python
+
+### 3. Installer les dépendances Python
+
 ```bash
 pip install -r requirements.txt
 ```
 
-## Note : Base de données
-Le projet utilise PostgreSQL hébergé sur Neon (cloud).
-La configuration est déjà dans le fichier `.env` — aucune action requise.
+### 4. Base de données (Neon)
 
-## 4. Lancer le serveur Flask
+- Le projet utilise **PostgreSQL** hébergé sur **Neon**.
+- La chaîne de connexion est lue depuis la variable d’environnement `DATABASE_URL`
+  (définie dans le fichier `.env` déjà fourni).
+- Aucune configuration supplémentaire n’est nécessaire pour lancer le projet en local.
+
+### 5. Lancer le serveur Flask
+
+Depuis le dossier `backend` avec le venv activé :
+
 ```bash
 python app.py
 ```
-## 5. Vérifier que le backend fonctionne :
 
-Dans le navigateur : http://127.0.0.1:5000/
- → doit afficher Backend Flask fonctionne ! 👌
+Vérification rapide :
+- `http://127.0.0.1:5000/` doit afficher un message de santé du backend (Backend Flask fonctionne !).
+- `http://127.0.0.1:5000/api/users` doit renvoyer un JSON (liste des utilisateurs).
 
-Pour l’API : http://127.0.0.1:5000/api/users
- → doit afficher un JSON avec les utilisateurs
+---
 
-# Frontend React
-## 1. Aller dans le dossier frontend
+## Tests backend (pytest)
+
+Les tests sont dans `backend/tests/` :
+- `tests/integration/test_integration_api.py` : tests d’intégration des cas d’utilisation (authentification, création / modification / suppression d’utilisateurs, liaison parent‑élève, etc.).
+- `tests/testUnitaire/` : destiné aux **tests unitaires** (par exemple, règles métier isolées, fonctions utilitaires, validation, etc.).
+- `tests/conftest.py` : configuration pytest et fixtures (client Flask, données de test, base SQLite en mémoire).
+
+### Lancer tous les tests
+
+Depuis `backend` :
+
+```bash
+source venv/bin/activate        # ou ./venv/bin/activate équivalent
+python -m pytest tests/ -v
+```
+
+### Lancer uniquement les tests d’intégration
+
+```bash
+source venv/bin/activate
+python -m pytest tests/integration -v
+```
+
+### Lancer uniquement les tests unitaires
+
+```bash
+source venv/bin/activate
+python -m pytest tests/testUnitaire -v
+```
+
+Notes importantes :
+- Les tests d’intégration utilisent **SQLite en mémoire**, pas la base Neon.
+- La base de production sur Neon **n’est pas modifiée** par les tests.
+
+---
+
+## Frontend React
+
+### 1. Aller dans le dossier frontend
 
 ```bash
 cd frontend
 ```
 
-## 2. Installer les dépendances Node
+### 2. Installer les dépendances Node
 
 ```bash
 npm install
 ```
-## 3. Lancer le frontend
+
+### 3. Lancer le frontend en développement
+
 ```bash
 npm start
 ```
-## 4. Ouvrir dans le navigateur :
-  http://localhost:3000
-  doit afficher Frontend React simple
 
+Puis ouvrir dans le navigateur :
+- `http://localhost:3000`
+
+Le frontend communique avec le backend Flask sur `http://127.0.0.1:5000`.
+
+### 4. Tests frontend (Jest / React Testing Library)
+
+Les tests frontend peuvent être lancés avec :
+
+```bash
+npm test
+```
+
+Cela démarre le runner de tests en mode interactif (Create React App).
 
