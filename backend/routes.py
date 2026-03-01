@@ -1,6 +1,7 @@
 from flask import Blueprint, jsonify, request
 from database import db
-from models import Utilisateur
+from models import Utilisateur, Eleve, Enseignant, Parent, ParentEleve
+
 
 api = Blueprint("api", __name__)
 
@@ -160,6 +161,24 @@ def supprimer_utilisateur(user_id):
 
     if not user:
         return jsonify({"erreur": "Utilisateur non trouvé"}), 404
+
+    # Supprimer les dépendances selon le rôle
+    if user.role == "eleve":
+        eleve = Eleve.query.filter_by(utilisateur_id=user_id).first()
+        if eleve:
+            ParentEleve.query.filter_by(eleve_id=eleve.id).delete()
+            db.session.delete(eleve)
+
+    elif user.role == "enseignant":
+        enseignant = Enseignant.query.filter_by(utilisateur_id=user_id).first()
+        if enseignant:
+            db.session.delete(enseignant)
+
+    elif user.role == "parent":
+        parent = Parent.query.filter_by(utilisateur_id=user_id).first()
+        if parent:
+            ParentEleve.query.filter_by(parent_id=parent.id).delete()
+            db.session.delete(parent)
 
     db.session.delete(user)
     db.session.commit()
