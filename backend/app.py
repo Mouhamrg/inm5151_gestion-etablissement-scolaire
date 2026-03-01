@@ -14,6 +14,11 @@ CORS(app)  # autorise React à appeler l’API
 app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
+if os.environ.get('MODE_TEST') == 'True':
+    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///:memory:'
+else:
+    app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL')
+
 db = db.init_app(app)
 
 app.register_blueprint(api)
