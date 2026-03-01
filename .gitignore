@@ -1,10 +1,35 @@
-# Backend
+# =========================
+# Backend (Python / Flask)
+# =========================
 venv/
-__pycache__/
-*.pyc
-.env
+**/__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
 
-# Frontend
+# Environnements / secrets
+.env
+.env.*
+!.env.example
+
+# Pytest / couverture
+.pytest_cache/
+.coverage
+htmlcov/
+
+# =========================
+# Frontend (React)
+# =========================
 node_modules/
 build/
-.env
+coverage/
+.pnp
+.pnp.js
+
+# =========================
+# IDE / OS
+# =========================
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

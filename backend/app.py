@@ -10,11 +10,15 @@ load_dotenv()
 app = Flask(__name__)
 CORS(app)  # autorise React à appeler l’API
 
-# Configuration de la base de données
-app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL')
-app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+# Configuration de la base de données (SQLite en mémoire pour les tests)
+if os.getenv("TESTING"):
+    app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
+    app.config["TESTING"] = True
+else:
+    app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("DATABASE_URL")
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
-db = db.init_app(app)
+db.init_app(app)
 
 app.register_blueprint(api)
 
