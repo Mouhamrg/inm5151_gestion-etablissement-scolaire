@@ -1,8 +1,11 @@
+import { useState } from "react";
 import CreerUtilisateur from "./CreerUtilisateur";
+import LierParentEleve from "./LierParentEleve";
 import SupprimerUtilisateur from "./SupprimerUtilisateur"
 import logo from "./logoblanc.png";
 
 function Dashboard({ utilisateur, onDeconnexion }) {
+  const [rafraichir, setRafraichir] = useState(0);
   const rolesLabels = {
     admin: "Administrateur",
     enseignant: "Enseignant",
@@ -47,8 +50,15 @@ function Dashboard({ utilisateur, onDeconnexion }) {
 
         {utilisateur.role === "admin" && (
           <>
+<<<<<<< HEAD
             <CreerUtilisateur />
             <SupprimerUtilisateur utilisateurConnecte={utilisateur}/>
+=======
+            <CreerUtilisateur onUtilisateurCree={() => setRafraichir(r => r + 1)} />
+            <SupprimerUtilisateur rafraichir={rafraichir} />
+            <LierParentEleve/>
+          
+>>>>>>> 35fc18e5f169368af7460cfbbbbaed5eaabfb017
           </>
           )}
       </main>

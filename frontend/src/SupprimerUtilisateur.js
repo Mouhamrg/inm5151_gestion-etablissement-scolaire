@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 
-function SupprimerUtilisateur({ utilisateurConnecte} ) {
+function SupprimerUtilisateur({ utilisateurConnecte, rafraichir} ) {
+
   const [utilisateurs, setUtilisateurs] = useState([]);
 
   useEffect(() => {
     chargerUtilisateurs();
-  }, []);
+  }, [rafraichir]);
 
   const chargerUtilisateurs = async () => {
     try {
@@ -78,7 +79,6 @@ function SupprimerUtilisateur({ utilisateurConnecte} ) {
       </ul>
     </div>
   );
- 
 }
 
 export default SupprimerUtilisateur;

@@ -392,6 +392,7 @@
   white-space: nowrap;
 }
 
+<<<<<<< HEAD
 .self-badge {
   background-color: #e3f2fd;
   padding: 4px 8px;
@@ -399,4 +400,44 @@
   font-size: 12px;
   font-weight: 500;
   color: #1976d2;
+=======
+/* LIER PARENT-ÉLÈVE */
+.eleves-lies-section {
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.eleves-lies-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.eleves-lies-vide {
+  font-size: 0.85rem;
+  color: #9ca3af;
+  font-style: italic;
+}
+
+.eleves-lies-liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.15rem;
+}
+
+.eleve-lie-badge {
+  background: #dbeafe;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  border-radius: 20px;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+>>>>>>> 35fc18e5f169368af7460cfbbbbaed5eaabfb017
 }

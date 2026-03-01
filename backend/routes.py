@@ -1,6 +1,7 @@
 from flask import Blueprint, jsonify, request
 from database import db
-from models import Utilisateur
+from models import Utilisateur, Eleve, Enseignant, Parent, ParentEleve
+
 
 api = Blueprint("api", __name__)
 
@@ -161,6 +162,24 @@ def supprimer_utilisateur(user_id):
     if not user:
         return jsonify({"erreur": "Utilisateur non trouvé"}), 404
 
+    # Supprimer les dépendances selon le rôle
+    if user.role == "eleve":
+        eleve = Eleve.query.filter_by(utilisateur_id=user_id).first()
+        if eleve:
+            ParentEleve.query.filter_by(eleve_id=eleve.id).delete()
+            db.session.delete(eleve)
+
+    elif user.role == "enseignant":
+        enseignant = Enseignant.query.filter_by(utilisateur_id=user_id).first()
+        if enseignant:
+            db.session.delete(enseignant)
+
+    elif user.role == "parent":
+        parent = Parent.query.filter_by(utilisateur_id=user_id).first()
+        if parent:
+            ParentEleve.query.filter_by(parent_id=parent.id).delete()
+            db.session.delete(parent)
+
     db.session.delete(user)
     db.session.commit()
 
@@ -173,33 +192,26 @@ def supprimer_utilisateur(user_id):
 def lier_parent_eleve(parent_id):
     data = request.json
 
-    # Vérifier que l'élève est fourni
     if not data.get('eleve_id'):
         return jsonify({"erreur": "eleve_id requis"}), 400
 
-    # Importer le modèle ParentEleve
     from models import Parent, Eleve, ParentEleve
 
-    # Vérifier que le parent existe
-    parent = Parent.query.get(parent_id)
+    parent = Parent.query.filter_by(utilisateur_id=parent_id).first()
     if not parent:
         return jsonify({"erreur": "Parent non trouvé"}), 404
 
-    # Vérifier que l'élève existe
-    eleve = Eleve.query.get(data['eleve_id'])
+    eleve = Eleve.query.filter_by(utilisateur_id=data['eleve_id']).first()
     if not eleve:
         return jsonify({"erreur": "Élève non trouvé"}), 404
 
-    # Vérifier si le lien existe déjà
-    lien_existant = ParentEleve.query.filter_by(parent_id=parent_id, eleve_id=data['eleve_id']).first()
+    lien_existant = ParentEleve.query.filter_by(
+        parent_id=parent.id, eleve_id=eleve.id
+    ).first()
     if lien_existant:
         return jsonify({"erreur": "Ce lien existe déjà"}), 409
 
-    # Créer le lien
-    nouveau_lien = ParentEleve(
-        parent_id=parent_id,
-        eleve_id=data['eleve_id']
-    )
+    nouveau_lien = ParentEleve(parent_id=parent.id, eleve_id=eleve.id)
     db.session.add(nouveau_lien)
     db.session.commit()
 
