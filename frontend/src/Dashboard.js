@@ -1,4 +1,5 @@
 import CreerUtilisateur from "./CreerUtilisateur";
+import LierParentEleve from "./LierParentEleve";
 import SupprimerUtilisateur from "./SupprimerUtilisateur"
 import logo from "./logoblanc.png";
 
@@ -49,6 +50,8 @@ function Dashboard({ utilisateur, onDeconnexion }) {
           <>
             <CreerUtilisateur />
             <SupprimerUtilisateur/>
+            <LierParentEleve/>
+          
           </>
           )}
       </main>
