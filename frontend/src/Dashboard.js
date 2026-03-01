@@ -50,15 +50,12 @@ function Dashboard({ utilisateur, onDeconnexion }) {
 
         {utilisateur.role === "admin" && (
           <>
-<<<<<<< HEAD
             <CreerUtilisateur />
             <SupprimerUtilisateur utilisateurConnecte={utilisateur}/>
-=======
+
             <CreerUtilisateur onUtilisateurCree={() => setRafraichir(r => r + 1)} />
             <SupprimerUtilisateur rafraichir={rafraichir} />
             <LierParentEleve/>
-          
->>>>>>> 35fc18e5f169368af7460cfbbbbaed5eaabfb017
           </>
           )}
       </main>

@@ -66,7 +66,8 @@ function SupprimerUtilisateur({ utilisateurConnecte, rafraichir} ) {
               )}
             </div>
 
-            {utilisateurConnecte.user_id !== user.id && (
+            {utilisateurConnecte?.user_id !== user.id && 
+             user.role !== "admin" && (
               <button
                 className="btn-supprimer"
                 onClick={() => supprimerUtilisateur(user.id)}
