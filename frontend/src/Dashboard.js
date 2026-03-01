@@ -1,4 +1,6 @@
 import CreerUtilisateur from "./CreerUtilisateur";
+import LierParentEleve from "./LierParentEleve";
+import SupprimerUtilisateur from "./SupprimerUtilisateur"
 import logo from "./logoblanc.png";
 
 function Dashboard({ utilisateur, onDeconnexion }) {
@@ -44,7 +46,14 @@ function Dashboard({ utilisateur, onDeconnexion }) {
           </p>
         </div>
 
-        {utilisateur.role === "admin" && <CreerUtilisateur />}
+        {utilisateur.role === "admin" && (
+          <>
+            <CreerUtilisateur />
+            <SupprimerUtilisateur/>
+            <LierParentEleve/>
+          
+          </>
+          )}
       </main>
     </div>
   );

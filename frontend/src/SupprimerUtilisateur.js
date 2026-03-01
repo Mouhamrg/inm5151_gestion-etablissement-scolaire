@@ -1,0 +1,76 @@
+import { useEffect, useState } from "react";
+
+function SupprimerUtilisateur() {
+  const [utilisateurs, setUtilisateurs] = useState([]);
+
+  useEffect(() => {
+    chargerUtilisateurs();
+  }, []);
+
+  const chargerUtilisateurs = async () => {
+    try {
+      const response = await fetch("http://127.0.0.1:5000/api/users");
+      const data = await response.json();
+      setUtilisateurs(data);
+    } catch (err) {
+      console.error("Erreur chargement utilisateurs", err);
+    }
+  };
+
+  const supprimerUtilisateur = async (userId) => {
+    if (!window.confirm("Êtes-vous sûr de vouloir supprimer cet utilisateur ?"))
+      return;
+
+    try {
+      const response = await fetch(
+        `http://127.0.0.1:5000/api/users/${userId}`,
+        { method: "DELETE"}
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data.erreur || "Erreur suppression");
+        return;
+      }
+
+      alert("Utilisateur supprimé avec succès !");
+      chargerUtilisateurs();
+
+    } catch (err) {
+      alert("Impossible de contacter le serveur.")
+    }
+  };
+
+  return(
+    <div className="admin-card">
+      <h2>Supprimer un compte utilisateur</h2>
+
+      <ul>
+        {utilisateurs.map((user) => (
+          <li key={user.id} className="ligne-utilisateur">
+            <div className="info-utilisateur">
+              <span className="email-utilisateur">
+                {user.identifiant}
+              </span>
+
+              <span className="role-badge">
+                {user.role}
+              </span>
+            </div>
+
+            <button
+              className="btn-supprimer"
+              onClick={() => supprimerUtilisateur(user.id)}
+            >
+              Supprimer
+            </button>
+          </li>  
+        ))}
+      </ul>
+    </div>
+  );
+ 
+}
+
+export default SupprimerUtilisateur;
