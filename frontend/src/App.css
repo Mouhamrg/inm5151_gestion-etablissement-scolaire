@@ -445,7 +445,7 @@
 /* Bouton modifier */
 .btn-modifier {
   margin-left: 10px;
-  background: linear-gradient(135deg, #f59e0b, #d97706);
+  background: linear-gradient(135deg, #2e6da4, #1a3a5c);
   color: white;
   border: none;
   padding: 7px 14px;
@@ -460,6 +460,20 @@
 .btn-modifier:hover {
   transform: translateY(-2px);
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Grille admin - cartes côte à côte */
+.admin-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+  align-items: flex-start;
+}
+
+.admin-grid .admin-card {
+  flex: 1 1 300px;
+  margin-top: 0;
 }
 
 /* Formulaire d'édition inline */

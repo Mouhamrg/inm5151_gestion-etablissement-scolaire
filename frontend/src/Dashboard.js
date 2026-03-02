@@ -51,10 +51,12 @@ function Dashboard({ utilisateur, onDeconnexion }) {
 
         {utilisateur.role === "admin" && (
           <>
-            <CreerUtilisateur onUtilisateurCree={() => setRafraichir(r => r + 1)} />
-            <ModifierUtilisateur utilisateurConnecte={utilisateur} rafraichir={rafraichir} />
+            <div className="admin-grid">
+              <CreerUtilisateur onUtilisateurCree={() => setRafraichir(r => r + 1)} />
+              <ModifierUtilisateur utilisateurConnecte={utilisateur} rafraichir={rafraichir} />
+              <LierParentEleve/>
+            </div>
             <SupprimerUtilisateur utilisateurConnecte={utilisateur} rafraichir={rafraichir} />
-            <LierParentEleve/>
           </>
           )}
       </main>
