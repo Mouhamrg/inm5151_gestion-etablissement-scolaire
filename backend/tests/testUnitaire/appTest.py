@@ -335,7 +335,7 @@ def test_supprimer_utilisateur(client):
         db.session.commit()
 
         assert Utilisateur.query.get(user_id) is None
-       # assert Eleve.query.get(eleve_id) is None
+       #gi assert Eleve.query.get(eleve_id) is None
 
 def test_modifier_utilisateur(client):
     with app.app_context():
