@@ -308,3 +308,49 @@ def test_resultat_scolaire(client):
         assert resultat_recupere is not None
         assert resultat_recupere.note_finale == 85.5
         assert resultat_recupere.classe_id == classe.id
+def test_supprimer_utilisateur(client):
+    with app.app_context():
+
+        user = Utilisateur(
+            identifiant = "cible.suppression.uqam.ca",
+            mot_de_passe = "123",
+            role = "eleve",
+        )
+        db.session.add(user)
+        db.session.commit()
+
+        eleve = Eleve(
+            code_permanent="SUP99999",
+            nom="Test",
+            prenom="Suppression",
+            utilisateur_id=user.id
+        )
+        db.session.add(eleve)
+        db.session.commit()
+        user_id = user.id
+        eleve_id = eleve.id
+
+        user_a_supprimer = Utilisateur.query.get(user_id)
+        db.session.delete(user_a_supprimer)
+        db.session.commit()
+
+        assert Utilisateur.query.get(user_id) is None
+       # assert Eleve.query.get(eleve_id) is None
+
+def test_modifier_utilisateur(client):
+    with app.app_context():
+        user = Utilisateur(
+            identifiant ="ancien.courriel@uqam.ca",
+            mot_de_passe = "123",
+            role = "enseignant"
+        )
+        db.session.add(user)
+        db.session.commit()
+        user_id = user.id
+        user_a_modifier = Utilisateur.query.get(user_id)
+        user_a_modifier.identifiant = "nouveau.courriel@uqam.ca"
+        db.session.commit()
+
+        user_verif = Utilisateur.query.get(user_id)
+        assert user_verif.identifiant == "nouveau.courriel@uqam.ca"
+

@@ -1,4 +1,7 @@
+import sys
 import os
+
+
 from dotenv import load_dotenv
 from database import db
 from flask import Flask
@@ -14,9 +17,10 @@ CORS(app)  # autorise React à appeler l’API
 app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
-if os.environ.get('MODE_TEST') == 'True':
+if "pytest" in sys.modules:
     app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///:memory:'
 else:
+    # Sinon, on est en développement normal, on utilise Postgres
     app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL')
 
 db = db.init_app(app)
