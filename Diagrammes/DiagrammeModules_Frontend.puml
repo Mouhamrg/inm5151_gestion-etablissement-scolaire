@@ -1,0 +1,36 @@
+@startuml DiagrammeModules_Frontend
+
+skinparam component {
+  BackgroundColor #EEF4FF
+  BorderColor #2e6da4
+  ArrowColor #1a3a5c
+}
+skinparam package {
+  BackgroundColor #f0f4ff
+  BorderColor #2e6da4
+  FontColor #1a3a5c
+  FontStyle bold
+}
+
+package "Frontend (React)" {
+
+  [index.js] as index
+  [App.js] as App
+  [LoginPage.js] as Login
+  [ChangerMotDePasse.js] as Changer
+  [Dashboard.js] as Dashboard
+  [CreerUtilisateur.js] as Creer
+  [SupprimerUtilisateur.js] as Supprimer
+  [LierParentEleve.js] as Lier
+
+}
+
+index     --> App
+App       --> Login
+App       --> Dashboard
+Login     --> Changer
+Dashboard --> Creer
+Dashboard --> Supprimer
+Dashboard --> Lier
+
+@enduml

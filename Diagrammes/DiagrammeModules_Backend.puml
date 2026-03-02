@@ -1,0 +1,31 @@
+@startuml DiagrammeModules_Backend
+
+skinparam component {
+  BackgroundColor #EEF4FF
+  BorderColor #2e6da4
+  ArrowColor #1a3a5c
+}
+skinparam package {
+  BackgroundColor #f0f4ff
+  BorderColor #2e6da4
+  FontColor #1a3a5c
+  FontStyle bold
+}
+
+package "Backend (Flask)" {
+
+  [app.py] as app
+  [routes.py] as routes
+  [models.py] as models
+  [database.py] as database
+  [seed.py] as seed
+
+}
+
+app      --> routes
+app      --> database
+routes   --> models
+models   --> database
+seed     --> models
+
+@enduml

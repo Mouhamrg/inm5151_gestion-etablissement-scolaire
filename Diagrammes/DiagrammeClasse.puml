@@ -1,0 +1,97 @@
+@startuml DiagrammeClasse_AGES
+
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #EEF4FF
+  BorderColor #2e6da4
+  ArrowColor #1a3a5c
+  HeaderBackgroundColor #2e6da4
+  HeaderFontColor #ffffff
+}
+
+' ===== CLASSES =====
+
+class Utilisateur {
+  + id : int
+  + identifiant : String
+  + mot_de_passe : String
+  + role : String
+  + premiere_connexion : bool
+}
+
+class Eleve {
+  + id : int
+  + code_permanent : String
+  + nom : String
+  + prenom : String
+  + utilisateur_id : int
+}
+
+class Enseignant {
+  + id : int
+  + courriel : String
+  + nom : String
+  + prenom : String
+  + utilisateur_id : int
+}
+
+class Parent {
+  + id : int
+  + courriel : String
+  + nom : String
+  + prenom : String
+  + utilisateur_id : int
+}
+
+class Classe {
+  + id : int
+  + nom : String
+  + niveau : String
+  + annee_scolaire : String
+}
+
+class AffectationEleve {
+  + id : int
+  + eleve_id : int
+  + classe_id : int
+}
+
+class AffectationEnseignant {
+  + id : int
+  + enseignant_id : int
+  + classe_id : int
+  + matiere : String
+}
+
+class ParentEleve {
+  + id : int
+  + parent_id : int
+  + eleve_id : int
+}
+
+class ResultatScolaire {
+  + id : int
+  + eleve_id : int
+  + classe_id : int
+  + note_finale : float
+}
+
+' ===== RELATIONS =====
+
+Utilisateur "1" <-- "0..1" Eleve       : utilisateur_id
+Utilisateur "1" <-- "0..1" Enseignant  : utilisateur_id
+Utilisateur "1" <-- "0..1" Parent      : utilisateur_id
+
+Eleve   "1" <-- "0..*" AffectationEleve      : eleve_id
+Classe  "1" <-- "0..*" AffectationEleve      : classe_id
+
+Enseignant "1" <-- "0..*" AffectationEnseignant : enseignant_id
+Classe     "1" <-- "0..*" AffectationEnseignant : classe_id
+
+Parent "1" <-- "0..*" ParentEleve : parent_id
+Eleve  "1" <-- "0..*" ParentEleve : eleve_id
+
+Eleve  "1" <-- "0..*" ResultatScolaire : eleve_id
+Classe "1" <-- "0..*" ResultatScolaire : classe_id
+
+@enduml

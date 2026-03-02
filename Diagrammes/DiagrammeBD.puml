@@ -1,0 +1,106 @@
+@startuml DiagrammeBD_AGES
+
+skinparam linetype ortho
+skinparam entity {
+  BackgroundColor #EEF4FF
+  BorderColor #2e6da4
+  HeaderBackgroundColor #2e6da4
+  HeaderFontColor #ffffff
+}
+skinparam ArrowColor #1a3a5c
+
+' ===== TABLES =====
+
+entity "utilisateur" as utilisateur {
+  * id : INTEGER <<PK>>
+  --
+  * identifiant : VARCHAR(100)
+  * mot_de_passe : VARCHAR(200)
+  * role : VARCHAR(20)
+  * premiere_connexion : BOOLEAN
+}
+
+entity "eleve" as eleve {
+  * id : INTEGER <<PK>>
+  --
+  * code_permanent : VARCHAR(20)
+  * nom : VARCHAR(100)
+  * prenom : VARCHAR(100)
+  utilisateur_id : INTEGER <<FK>>
+}
+
+entity "enseignant" as enseignant {
+  * id : INTEGER <<PK>>
+  --
+  * courriel : VARCHAR(100)
+  * nom : VARCHAR(100)
+  * prenom : VARCHAR(100)
+  utilisateur_id : INTEGER <<FK>>
+}
+
+entity "parent" as parent {
+  * id : INTEGER <<PK>>
+  --
+  * courriel : VARCHAR(100)
+  * nom : VARCHAR(100)
+  * prenom : VARCHAR(100)
+  utilisateur_id : INTEGER <<FK>>
+}
+
+entity "classe" as classe {
+  * id : INTEGER <<PK>>
+  --
+  * nom : VARCHAR(100)
+  * niveau : VARCHAR(50)
+  * annee_scolaire : VARCHAR(20)
+}
+
+entity "affectation_eleve" as affectation_eleve {
+  * id : INTEGER <<PK>>
+  --
+  * eleve_id : INTEGER <<FK>>
+  * classe_id : INTEGER <<FK>>
+}
+
+entity "affectation_enseignant" as affectation_enseignant {
+  * id : INTEGER <<PK>>
+  --
+  * enseignant_id : INTEGER <<FK>>
+  * classe_id : INTEGER <<FK>>
+  * matiere : VARCHAR(100)
+}
+
+entity "parent_eleve" as parent_eleve {
+  * id : INTEGER <<PK>>
+  --
+  * parent_id : INTEGER <<FK>>
+  * eleve_id : INTEGER <<FK>>
+}
+
+entity "resultat_scolaire" as resultat_scolaire {
+  * id : INTEGER <<PK>>
+  --
+  * eleve_id : INTEGER <<FK>>
+  * classe_id : INTEGER <<FK>>
+  * note_finale : FLOAT
+}
+
+' ===== RELATIONS =====
+
+utilisateur ||--o| eleve           : "1 à 0..1"
+utilisateur ||--o| enseignant      : "1 à 0..1"
+utilisateur ||--o| parent          : "1 à 0..1"
+
+eleve  ||--o{ affectation_eleve      : "1 à 0..*"
+classe ||--o{ affectation_eleve      : "1 à 0..*"
+
+enseignant ||--o{ affectation_enseignant : "1 à 0..*"
+classe     ||--o{ affectation_enseignant : "1 à 0..*"
+
+parent ||--o{ parent_eleve : "1 à 0..*"
+eleve  ||--o{ parent_eleve : "1 à 0..*"
+
+eleve  ||--o{ resultat_scolaire : "1 à 0..*"
+classe ||--o{ resultat_scolaire : "1 à 0..*"
+
+@enduml

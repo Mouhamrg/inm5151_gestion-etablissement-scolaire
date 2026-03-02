@@ -1,0 +1,32 @@
+@startuml DiagrammeModules_Architecture
+
+skinparam component {
+  BackgroundColor #EEF4FF
+  BorderColor #2e6da4
+  ArrowColor #1a3a5c
+}
+skinparam package {
+  BackgroundColor #f0f4ff
+  BorderColor #2e6da4
+  FontColor #1a3a5c
+  FontStyle bold
+}
+skinparam database {
+  BackgroundColor #EEF4FF
+  BorderColor #2e6da4
+}
+
+package "Frontend (React)" as Frontend {
+  [Composants React]
+}
+
+package "Backend (Flask)" as Backend {
+  [API REST]
+}
+
+database "PostgreSQL\n(Neon)" as BD
+
+[Composants React] ..> [API REST] : HTTP REST\n(port 5000)
+[API REST]         --> BD         : SQLAlchemy\nORM
+
+@enduml
