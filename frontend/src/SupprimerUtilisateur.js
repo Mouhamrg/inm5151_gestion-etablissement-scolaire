@@ -45,7 +45,7 @@ function SupprimerUtilisateur({ utilisateurConnecte, rafraichir} ) {
 
   return(
     <div className="admin-card">
-      <h2>Supprimer un compte utilisateur</h2>
+      <h2 className="admin-card-title">Supprimer un compte utilisateur</h2>
 
       <ul>
         {utilisateurs.map((user) => (
