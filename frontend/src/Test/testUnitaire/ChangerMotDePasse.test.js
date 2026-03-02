@@ -1,5 +1,6 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import ChangerMotDePasse from '../../src/ChangerMotDePasse';
+import ChangerMotDePasse from '../../ChangerMotDePasse';
+import '@testing-library/jest-dom';
 
 //fetch globalement pour éviter de vrais appels réseau
 global.fetch = jest.fn();
