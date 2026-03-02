@@ -1,6 +1,7 @@
 import { useState } from "react";
 import CreerUtilisateur from "./CreerUtilisateur";
 import LierParentEleve from "./LierParentEleve";
+import ModifierUtilisateur from "./ModifierUtilisateur";
 import SupprimerUtilisateur from "./SupprimerUtilisateur"
 import logo from "./logoblanc.png";
 
@@ -50,11 +51,9 @@ function Dashboard({ utilisateur, onDeconnexion }) {
 
         {utilisateur.role === "admin" && (
           <>
-            <CreerUtilisateur />
-            <SupprimerUtilisateur utilisateurConnecte={utilisateur}/>
-
             <CreerUtilisateur onUtilisateurCree={() => setRafraichir(r => r + 1)} />
-            <SupprimerUtilisateur rafraichir={rafraichir} />
+            <ModifierUtilisateur utilisateurConnecte={utilisateur} rafraichir={rafraichir} />
+            <SupprimerUtilisateur utilisateurConnecte={utilisateur} rafraichir={rafraichir} />
             <LierParentEleve/>
           </>
           )}

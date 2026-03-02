@@ -441,3 +441,69 @@
   font-size: 0.82rem;
   font-weight: 600;
 }
+
+/* Bouton modifier */
+.btn-modifier {
+  margin-left: 10px;
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: white;
+  border: none;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+}
+
+.btn-modifier:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Formulaire d'édition inline */
+.modifier-form {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1.5px solid #e5e7eb;
+}
+
+.modifier-titre {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  color: #1a3a5c;
+  font-weight: 700;
+}
+
+.modifier-titre span {
+  color: #2e6da4;
+}
+
+.modifier-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+/* Bouton annuler */
+.btn-annuler {
+  background: #f3f4f6;
+  color: #374151;
+  border: 1.5px solid #d1d5db;
+  border-radius: 8px;
+  padding: 0.8rem 1.2rem;
+  font-size: 1rem;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-annuler:hover:not(:disabled) {
+  background: #e5e7eb;
+}
+
+.btn-annuler:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
