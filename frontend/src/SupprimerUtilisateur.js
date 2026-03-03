@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 
-function SupprimerUtilisateur() {
+function SupprimerUtilisateur({ utilisateurConnecte, rafraichir} ) {
+
   const [utilisateurs, setUtilisateurs] = useState([]);
 
   useEffect(() => {
     chargerUtilisateurs();
-  }, []);
+  }, [rafraichir]);
 
   const chargerUtilisateurs = async () => {
     try {
@@ -44,7 +45,7 @@ function SupprimerUtilisateur() {
 
   return(
     <div className="admin-card">
-      <h2>Supprimer un compte utilisateur</h2>
+      <h2 className="admin-card-title">Supprimer un compte utilisateur</h2>
 
       <ul>
         {utilisateurs.map((user) => (
@@ -57,20 +58,28 @@ function SupprimerUtilisateur() {
               <span className="role-badge">
                 {user.role}
               </span>
+
+              {utilisateurConnecte.user_id === user.id && (
+                <span className="self-badge">
+                  vous
+                </span>
+              )}
             </div>
 
-            <button
-              className="btn-supprimer"
-              onClick={() => supprimerUtilisateur(user.id)}
-            >
-              Supprimer
-            </button>
+            {utilisateurConnecte?.user_id !== user.id && 
+             user.role !== "admin" && (
+              <button
+                className="btn-supprimer"
+                onClick={() => supprimerUtilisateur(user.id)}
+              >
+                Supprimer
+              </button>
+            )}
           </li>  
         ))}
       </ul>
     </div>
   );
- 
 }
 
 export default SupprimerUtilisateur;

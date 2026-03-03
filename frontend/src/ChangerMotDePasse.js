@@ -51,7 +51,7 @@ function ChangerMotDePasse({ userId, onChangementReussi }) {
     <div className="login-container">
       <div className="login-card">
         <div className="login-header">
-          <div className="login-logo">🔑</div>
+          <div style={{ fontSize: "3rem", marginBottom: "0.5rem" }}>🔑</div>
           <h1 className="login-title">Première connexion</h1>
           <p className="login-subtitle">Veuillez définir un nouveau mot de passe</p>
         </div>
