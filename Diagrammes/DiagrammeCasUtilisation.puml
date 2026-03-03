@@ -1,0 +1,38 @@
+@startuml
+
+left to right direction
+:Parent: as p1
+:Élève: as e1
+:Enseignant: as e2
+:Administrateur: as a1
+
+
+rectangle AGES{
+    (Authentifier) as (UC1)
+
+    (Se déconnecter) as (UC2)
+    (Créer Compte Utilisateur) as (UC3)
+    (Modifier Compte utilisateur) as (UC4)
+    (Supprimer compte utilisateur) as (UC5)
+    (Lier Parent élève) as (UC6)
+    (Gérer CompteUtilisateur) as (UC7)
+    (Connexion) as (UC8)
+    (vérifier mot de passe) as (UC9)
+}
+
+
+
+p1 --> (UC8)
+e1 --> (UC8)
+e2 --> (UC8)
+a1 --> (UC8)
+a1 --> UC7
+
+(UC3) <.. UC6 : <<extend>>
+UC7 <.. UC5 : <<extend>>
+UC7 <.. (UC4) : <<extend>>
+UC7 <.. UC3 : <<extend>>
+UC8 ..> UC1 : <<include>>
+UC1 ..> UC9 : <<include>>
+UC8 <.. UC2 : <<extend>>
+@enduml
