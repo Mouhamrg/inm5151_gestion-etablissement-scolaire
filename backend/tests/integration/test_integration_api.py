@@ -5,6 +5,9 @@ Chaque test appelle les vrais endpoints HTTP et vérifie la base (SQLite en mém
 import json
 import pytest
 
+from models import Parent, Eleve
+from database import db  
+
 
 # ========== Route de santé ==========
 def test_home(client):
@@ -236,48 +239,77 @@ class TestCU05SupprimerUtilisateur:
         r = client.delete("/api/users/99999")
         assert r.status_code == 404
 
-
 # ========== CU-06 : Lier un compte parent à un ou plusieurs élèves ==========
 class TestCU06LierParentEleve:
     def test_lier_parent_eleve_ok(self, client, parent_et_eleve):
         """Liaison parent-élève réussie."""
-        r = client.post(
-            f"/api/parents/{parent_et_eleve['parent_id']}/eleves",
-            data=json.dumps({"eleve_id": parent_et_eleve["eleve_id"]}),
-            content_type="application/json",
+        # Récupérer les objets depuis la base de données
+        parent = db.session.get(Parent, parent_et_eleve['parent_id'])
+        eleve = db.session.get(Eleve, parent_et_eleve['eleve_id'])
+        
+        # S'assurer que les objets existent
+        assert parent is not None, "Le parent n'existe pas dans la BD"
+        assert eleve is not None, "L'élève n'existe pas dans la BD"
+        
+        response = client.post(
+            f"/api/parents/{parent.utilisateur_id}/eleves",
+            json={"eleve_id": eleve.utilisateur_id},  # plus besoin de json.dumps()
         )
-        assert r.status_code == 201
-        assert "lié" in r.get_json().get("message", "").lower() or "succès" in r.get_json().get("message", "").lower()
+        
+        assert response.status_code == 201
+        data = response.get_json()
+        assert "message" in data
+        assert any(word in data["message"].lower() for word in ["lié", "succès"])
 
     def test_lier_parent_eleve_sans_eleve_id(self, client, parent_et_eleve):
-        r = client.post(
-            f"/api/parents/{parent_et_eleve['parent_id']}/eleves",
-            data=json.dumps({}),
-            content_type="application/json",
+        """Test avec eleve_id manquant."""
+        parent = db.session.get(Parent, parent_et_eleve['parent_id'])
+        
+        response = client.post(
+            f"/api/parents/{parent.utilisateur_id}/eleves",
+            json={},
         )
-        assert r.status_code == 400
+        
+        assert response.status_code == 400
+        assert "eleve_id requis" in response.get_json().get("erreur", "").lower()
 
     def test_lier_parent_eleve_parent_inexistant(self, client, parent_et_eleve):
-        r = client.post(
+        """Test avec parent_id inexistant."""
+        eleve = db.session.get(Eleve, parent_et_eleve['eleve_id'])
+        
+        response = client.post(
             "/api/parents/99999/eleves",
-            data=json.dumps({"eleve_id": parent_et_eleve["eleve_id"]}),
-            content_type="application/json",
+            json={"eleve_id": eleve.utilisateur_id},
         )
-        assert r.status_code == 404
+        
+        assert response.status_code == 404
+        assert "parent non trouvé" in response.get_json().get("erreur", "").lower()
 
     def test_lier_parent_eleve_eleve_inexistant(self, client, parent_et_eleve):
-        r = client.post(
-            f"/api/parents/{parent_et_eleve['parent_id']}/eleves",
-            data=json.dumps({"eleve_id": 99999}),
-            content_type="application/json",
+        """Test avec eleve_id inexistant."""
+        parent = db.session.get(Parent, parent_et_eleve['parent_id'])
+        
+        response = client.post(
+            f"/api/parents/{parent.utilisateur_id}/eleves",
+            json={"eleve_id": 99999},
         )
-        assert r.status_code == 404
+        
+        assert response.status_code == 404
+        assert "élève non trouvé" in response.get_json().get("erreur", "").lower()
 
     def test_lier_parent_eleve_deja_lie(self, client, parent_et_eleve):
         """Double liaison même parent-élève → 409."""
-        url = f"/api/parents/{parent_et_eleve['parent_id']}/eleves"
-        payload = json.dumps({"eleve_id": parent_et_eleve["eleve_id"]})
-        client.post(url, data=payload, content_type="application/json")
-        r = client.post(url, data=payload, content_type="application/json")
-        assert r.status_code == 409
-        assert "existe" in r.get_json().get("erreur", "").lower()
+        parent = db.session.get(Parent, parent_et_eleve['parent_id'])
+        eleve = db.session.get(Eleve, parent_et_eleve['eleve_id'])
+        
+        url = f"/api/parents/{parent.utilisateur_id}/eleves"
+        payload = {"eleve_id": eleve.utilisateur_id}
+        
+        # Première liaison
+        response1 = client.post(url, json=payload)
+        assert response1.status_code == 201
+        
+        # Deuxième liaison
+        response2 = client.post(url, json=payload)
+        assert response2.status_code == 409
+        assert "existe déjà" in response2.get_json().get("erreur", "").lower()
