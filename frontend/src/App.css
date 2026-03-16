@@ -340,6 +340,23 @@
   border-bottom: 1px solid #eee;
 }
 
+.ligne-selectionnee {
+  background: #fef2f2;
+  border-radius: 8px;
+  padding-left: 0.5rem;
+  cursor: pointer;
+}
+
+.ligne-utilisateur {
+  cursor: pointer;
+}
+
+.suppression-zone {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1.5px solid #e5e7eb;
+}
+
 .confirmation-suppression {
   display: flex;
   align-items: center;
