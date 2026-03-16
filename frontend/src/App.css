@@ -332,6 +332,43 @@
 }
 
 /* Bouton supprimer */
+.ligne-utilisateur-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.confirmation-suppression {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.btn-confirmer {
+  background: #dc2626;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 0.3rem 0.85rem;
+  font-size: 0.85rem;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-confirmer:hover {
+  background: #b91c1c;
+}
+
 .btn-supprimer {
   margin-left: 10px;
   background: linear-gradient(135deg, #e53935, #d32f2f);

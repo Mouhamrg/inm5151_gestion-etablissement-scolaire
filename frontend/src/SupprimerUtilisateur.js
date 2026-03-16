@@ -5,6 +5,9 @@ function SupprimerUtilisateur({ utilisateurConnecte, rafraichir} ) {
   const [utilisateurs, setUtilisateurs] = useState([]);
   const [recherche, setRecherche] = useState("");
   const [filtreRole, setFiltreRole] = useState("");
+  const [confirmerSupprId, setConfirmerSupprId] = useState(null);
+  const [erreur, setErreur] = useState("");
+  const [succes, setSucces] = useState("");
 
   useEffect(() => {
     chargerUtilisateurs();
@@ -21,9 +24,8 @@ function SupprimerUtilisateur({ utilisateurConnecte, rafraichir} ) {
   };
 
   const supprimerUtilisateur = async (userId) => {
-    if (!window.confirm("Êtes-vous sûr de vouloir supprimer cet utilisateur ?"))
-      return;
-
+    setErreur("");
+    setSucces("");
     try {
       const response = await fetch(
         `http://127.0.0.1:5000/api/users/${userId}`,
@@ -33,21 +35,25 @@ function SupprimerUtilisateur({ utilisateurConnecte, rafraichir} ) {
       const data = await response.json();
 
       if (!response.ok) {
-        alert(data.erreur || "Erreur suppression");
+        setErreur(data.erreur || "Erreur suppression");
         return;
       }
 
-      alert("Utilisateur supprimé avec succès !");
+      setSucces("Utilisateur supprimé avec succès !");
+      setConfirmerSupprId(null);
       chargerUtilisateurs();
 
     } catch (err) {
-      alert("Impossible de contacter le serveur.")
+      setErreur("Impossible de contacter le serveur.");
     }
   };
 
   return(
     <div className="admin-card">
       <h2 className="admin-card-title">Supprimer un compte utilisateur</h2>
+
+      {erreur && <div className="erreur-message">{erreur}</div>}
+      {succes && <div className="succes-message">{succes}</div>}
 
       <div className="filtres-utilisateurs">
         <select value={filtreRole} onChange={(e) => setFiltreRole(e.target.value)}>
@@ -60,7 +66,7 @@ function SupprimerUtilisateur({ utilisateurConnecte, rafraichir} ) {
           type="text"
           placeholder="Rechercher par identifiant..."
           value={recherche}
-          onChange={(e) => setRecherche(e.target.value)}
+          onChange={(e) => { setRecherche(e.target.value); setConfirmerSupprId(null); setErreur(""); setSucces(""); }}
         />
       </div>
 
@@ -82,7 +88,7 @@ function SupprimerUtilisateur({ utilisateurConnecte, rafraichir} ) {
               user.identifiant.toLowerCase().includes(recherche.toLowerCase())
             )
             .map((user) => (
-            <li key={user.id} className="ligne-utilisateur">
+            <li key={user.id} className="ligne-utilisateur-col">
               <div className="info-utilisateur">
                 <span className="nom-utilisateur">
                   {user.nom && user.prenom ? `${user.prenom} ${user.nom}` : user.identifiant}
@@ -95,12 +101,20 @@ function SupprimerUtilisateur({ utilisateurConnecte, rafraichir} ) {
 
               {utilisateurConnecte?.user_id !== user.id &&
                user.role !== "admin" && (
-                <button
-                  className="btn-supprimer"
-                  onClick={() => supprimerUtilisateur(user.id)}
-                >
-                  Supprimer
-                </button>
+                confirmerSupprId === user.id ? (
+                  <div className="confirmation-suppression">
+                    <span>Confirmer la suppression ?</span>
+                    <button className="btn-confirmer" onClick={() => supprimerUtilisateur(user.id)}>Oui</button>
+                    <button className="btn-annuler" onClick={() => setConfirmerSupprId(null)}>Non</button>
+                  </div>
+                ) : (
+                  <button
+                    className="btn-supprimer"
+                    onClick={() => { setConfirmerSupprId(user.id); setErreur(""); setSucces(""); }}
+                  >
+                    Supprimer
+                  </button>
+                )
               )}
             </li>
           ))}
