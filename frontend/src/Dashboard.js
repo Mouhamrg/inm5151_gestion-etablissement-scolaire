@@ -53,14 +53,23 @@ function Dashboard({ utilisateur, onDeconnexion }) {
 
         {utilisateur.role === "admin" && (
           <>
+            <div className="admin-section-title">Gestion des utilisateurs</div>
             <div className="admin-grid">
               <CreerUtilisateur onUtilisateurCree={() => setRafraichir(r => r + 1)} />
               <ModifierUtilisateur utilisateurConnecte={utilisateur} rafraichir={rafraichir} />
-              <LierParentEleve rafraichir={rafraichir} />
+              <SupprimerUtilisateur utilisateurConnecte={utilisateur} rafraichir={rafraichir} />
+            </div>
+
+            <div className="admin-section-title">Gestion des classes</div>
+            <div className="admin-grid">
               <CreerClasse onClasseCree={() => setRafraichir(r => r + 1)} />
               <ModifierClasse rafraichir={rafraichir} />
             </div>
-            <SupprimerUtilisateur utilisateurConnecte={utilisateur} rafraichir={rafraichir} />
+
+            <div className="admin-section-title">Liens parent-élève</div>
+            <div className="admin-grid">
+              <LierParentEleve rafraichir={rafraichir} />
+            </div>
           </>
           )}
       </main>

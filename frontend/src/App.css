@@ -462,6 +462,17 @@
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
 }
 
+/* Titre de section admin */
+.admin-section-title {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #1a3a5c;
+  margin-top: 2rem;
+  margin-bottom: 0.25rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid #2e6da4;
+}
+
 /* Grille admin - cartes côte à côte */
 .admin-grid {
   display: flex;

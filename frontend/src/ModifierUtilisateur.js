@@ -9,7 +9,7 @@ function ModifierUtilisateur({ utilisateurConnecte, rafraichir }) {
   const [succes, setSucces] = useState("");
   const [chargement, setChargement] = useState(false);
   const [recherche, setRecherche] = useState("");
-  const [filtreRole, setFiltreRole] = useState("");
+  const [filtreRole, setFiltreRole] = useState("eleve");
 
   useEffect(() => {
     chargerUtilisateurs();

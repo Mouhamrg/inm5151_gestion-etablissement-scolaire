@@ -4,7 +4,7 @@ function SupprimerUtilisateur({ utilisateurConnecte, rafraichir} ) {
 
   const [utilisateurs, setUtilisateurs] = useState([]);
   const [recherche, setRecherche] = useState("");
-  const [filtreRole, setFiltreRole] = useState("");
+  const [filtreRole, setFiltreRole] = useState("eleve");
 
   useEffect(() => {
     chargerUtilisateurs();
