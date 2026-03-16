@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 function SupprimerUtilisateur({ utilisateurConnecte, rafraichir} ) {
 
   const [utilisateurs, setUtilisateurs] = useState([]);
+  const [recherche, setRecherche] = useState("");
+  const [filtreRole, setFiltreRole] = useState("");
 
   useEffect(() => {
     chargerUtilisateurs();
@@ -47,8 +49,28 @@ function SupprimerUtilisateur({ utilisateurConnecte, rafraichir} ) {
     <div className="admin-card">
       <h2 className="admin-card-title">Supprimer un compte utilisateur</h2>
 
+      <div className="filtres-utilisateurs">
+        <input
+          type="text"
+          placeholder="Rechercher par identifiant..."
+          value={recherche}
+          onChange={(e) => setRecherche(e.target.value)}
+        />
+        <select value={filtreRole} onChange={(e) => setFiltreRole(e.target.value)}>
+          <option value="">Tous les rôles</option>
+          <option value="enseignant">Enseignant</option>
+          <option value="eleve">Élève</option>
+          <option value="parent">Parent</option>
+        </select>
+      </div>
+
       <ul>
-        {utilisateurs.map((user) => (
+        {utilisateurs
+          .filter((user) =>
+            (!filtreRole || user.role === filtreRole) &&
+            (!recherche || user.identifiant.toLowerCase().includes(recherche.toLowerCase()))
+          )
+          .map((user) => (
           <li key={user.id} className="ligne-utilisateur">
             <div className="info-utilisateur">
               <span className="email-utilisateur">
@@ -75,8 +97,8 @@ function SupprimerUtilisateur({ utilisateurConnecte, rafraichir} ) {
                 Supprimer
               </button>
             )}
-          </li>  
-        ))}
+          </li>
+          ))}
       </ul>
     </div>
   );
