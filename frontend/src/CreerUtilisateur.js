@@ -3,8 +3,12 @@ import { useState } from "react";
 function CreerUtilisateur({ onUtilisateurCree }) {
   const [role, setRole] = useState("");
   const [identifiant, setIdentifiant] = useState("");
+  const [nom, setNom] = useState("");
+  const [prenom, setPrenom] = useState("");
   const [erreurRole, setErreurRole] = useState("");
   const [erreurIdentifiant, setErreurIdentifiant] = useState("");
+  const [erreurNom, setErreurNom] = useState("");
+  const [erreurPrenom, setErreurPrenom] = useState("");
   const [erreur, setErreur] = useState("");
   const [succes, setSucces] = useState(null);
   const [chargement, setChargement] = useState(false);
@@ -12,12 +16,17 @@ function CreerUtilisateur({ onUtilisateurCree }) {
   const validerEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
   const estEleve = role === "eleve";
+  const necessiteNomPrenom = role === "eleve" || role === "parent" || role === "enseignant";
 
   const handleRoleChange = (e) => {
     setRole(e.target.value);
     setErreurRole("");
     setIdentifiant("");
+    setNom("");
+    setPrenom("");
     setErreurIdentifiant("");
+    setErreurNom("");
+    setErreurPrenom("");
     setSucces(null);
   };
 
@@ -26,6 +35,8 @@ function CreerUtilisateur({ onUtilisateurCree }) {
     setErreur("");
     setErreurRole("");
     setErreurIdentifiant("");
+    setErreurNom("");
+    setErreurPrenom("");
     setSucces(null);
 
     if (!role) {
@@ -43,13 +54,18 @@ function CreerUtilisateur({ onUtilisateurCree }) {
       return;
     }
 
+    if (necessiteNomPrenom) {
+      if (!nom) { setErreurNom("Veuillez renseigner le nom."); return; }
+      if (!prenom) { setErreurPrenom("Veuillez renseigner le prénom."); return; }
+    }
+
     setChargement(true);
 
     try {
       const response = await fetch("http://127.0.0.1:5000/api/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ identifiant, role }),
+        body: JSON.stringify({ identifiant, role, nom, prenom }),
       });
 
       const data = await response.json();
@@ -62,6 +78,8 @@ function CreerUtilisateur({ onUtilisateurCree }) {
       setSucces(data);
       setRole("");
       setIdentifiant("");
+      setNom("");
+      setPrenom("");
       if (onUtilisateurCree) onUtilisateurCree();
     } catch (err) {
       setErreur("Impossible de contacter le serveur. Vérifiez que le backend est démarré.");
@@ -105,6 +123,36 @@ function CreerUtilisateur({ onUtilisateurCree }) {
           />
           {erreurIdentifiant && <span className="erreur-champ">{erreurIdentifiant}</span>}
         </div>
+
+        {necessiteNomPrenom && (
+          <>
+            <div className="form-group">
+              <label htmlFor="nom">Nom</label>
+              <input
+                id="nom"
+                type="text"
+                value={nom}
+                onChange={(e) => { setNom(e.target.value); setErreurNom(""); }}
+                placeholder="ex: Tremblay"
+                disabled={!role}
+              />
+              {erreurNom && <span className="erreur-champ">{erreurNom}</span>}
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="prenom">Prénom</label>
+              <input
+                id="prenom"
+                type="text"
+                value={prenom}
+                onChange={(e) => { setPrenom(e.target.value); setErreurPrenom(""); }}
+                placeholder="ex: Marie"
+                disabled={!role}
+              />
+              {erreurPrenom && <span className="erreur-champ">{erreurPrenom}</span>}
+            </div>
+          </>
+        )}
 
         {erreur && <div className="erreur-message">{erreur}</div>}
 
