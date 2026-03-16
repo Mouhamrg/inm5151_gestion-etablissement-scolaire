@@ -8,6 +8,8 @@ function ModifierUtilisateur({ utilisateurConnecte, rafraichir }) {
   const [erreur, setErreur] = useState("");
   const [succes, setSucces] = useState("");
   const [chargement, setChargement] = useState(false);
+  const [recherche, setRecherche] = useState("");
+  const [filtreRole, setFiltreRole] = useState("");
 
   useEffect(() => {
     chargerUtilisateurs();
@@ -81,8 +83,28 @@ function ModifierUtilisateur({ utilisateurConnecte, rafraichir }) {
 
       {succes && <div className="succes-message">{succes}</div>}
 
+      <div className="filtres-utilisateurs">
+        <input
+          type="text"
+          placeholder="Rechercher par identifiant..."
+          value={recherche}
+          onChange={(e) => setRecherche(e.target.value)}
+        />
+        <select value={filtreRole} onChange={(e) => setFiltreRole(e.target.value)}>
+          <option value="">Tous les rôles</option>
+          <option value="enseignant">Enseignant</option>
+          <option value="eleve">Élève</option>
+          <option value="parent">Parent</option>
+        </select>
+      </div>
+
       <ul>
-        {utilisateurs.map((user) => (
+        {utilisateurs
+          .filter((user) =>
+            (!filtreRole || user.role === filtreRole) &&
+            (!recherche || user.identifiant.toLowerCase().includes(recherche.toLowerCase()))
+          )
+          .map((user) => (
           <li key={user.id} className="ligne-utilisateur">
             <div className="info-utilisateur">
               <span className="email-utilisateur">{user.identifiant}</span>
