@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-function LierParentEleve() {
+function LierParentEleve({ rafraichir }) {
   const [parents, setParents] = useState([]);
   const [eleves, setEleves] = useState([]);
   const [parentId, setParentId] = useState("");
@@ -14,10 +14,10 @@ function LierParentEleve() {
   const [chargement, setChargement] = useState(false);
   const [chargementListe, setChargementListe] = useState(false);
 
-  // Charger les parents et élèves au montage
+  // Charger les parents et élèves au montage et à chaque rafraichissement
   useEffect(() => {
     chargerUtilisateurs();
-  }, []);
+  }, [rafraichir]);
 
   // Charger les élèves liés quand un parent est sélectionné
   useEffect(() => {
