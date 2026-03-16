@@ -221,6 +221,24 @@ def supprimer_utilisateur(user_id):
     return jsonify({"message": "Utilisateur supprimé avec succès"}), 200
 
 # ============================================
+# CU-06 : Obtenir les élèves liés à un parent
+# ============================================
+@api.route("/api/parents/<int:parent_id>/eleves", methods=["GET"])
+def get_eleves_parent(parent_id):
+    parent = Parent.query.filter_by(utilisateur_id=parent_id).first()
+    if not parent:
+        return jsonify({"erreur": "Parent non trouvé"}), 404
+
+    liens = ParentEleve.query.filter_by(parent_id=parent.id).all()
+    eleves = []
+    for lien in liens:
+        eleve = Eleve.query.get(lien.eleve_id)
+        utilisateur = Utilisateur.query.get(eleve.utilisateur_id)
+        eleves.append({"id": utilisateur.id, "identifiant": utilisateur.identifiant})
+
+    return jsonify(eleves), 200
+
+# ============================================
 # CU-06 : Lier un compte parent à un ou plusieurs élèves
 # ============================================
 @api.route("/api/parents/<int:parent_id>/eleves", methods=["POST"])
