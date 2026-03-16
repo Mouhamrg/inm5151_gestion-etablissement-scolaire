@@ -393,6 +393,12 @@
 }
 
 
+.nom-utilisateur {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #374151;
+}
+
 .self-badge {
   background-color: #e3f2fd;
   padding: 4px 8px;
