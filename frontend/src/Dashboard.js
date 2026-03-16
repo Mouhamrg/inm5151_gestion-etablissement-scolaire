@@ -2,7 +2,9 @@ import { useState } from "react";
 import CreerUtilisateur from "./CreerUtilisateur";
 import LierParentEleve from "./LierParentEleve";
 import ModifierUtilisateur from "./ModifierUtilisateur";
-import SupprimerUtilisateur from "./SupprimerUtilisateur"
+import SupprimerUtilisateur from "./SupprimerUtilisateur";
+import CreerClasse from "./CreerClasse";
+import ModifierClasse from "./ModifierClasse";
 import logo from "./logoblanc.png";
 
 function Dashboard({ utilisateur, onDeconnexion }) {
@@ -55,6 +57,8 @@ function Dashboard({ utilisateur, onDeconnexion }) {
               <CreerUtilisateur onUtilisateurCree={() => setRafraichir(r => r + 1)} />
               <ModifierUtilisateur utilisateurConnecte={utilisateur} rafraichir={rafraichir} />
               <LierParentEleve/>
+              <CreerClasse onClasseCree={() => setRafraichir(r => r + 1)} />
+              <ModifierClasse rafraichir={rafraichir} />
             </div>
             <SupprimerUtilisateur utilisateurConnecte={utilisateur} rafraichir={rafraichir} />
           </>
