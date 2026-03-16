@@ -98,35 +98,45 @@ function ModifierUtilisateur({ utilisateurConnecte, rafraichir }) {
         />
       </div>
 
-      {(recherche || filtreRole) && (
-      <ul>
-        {utilisateurs
-          .filter((user) =>
-            (!filtreRole || user.role === filtreRole) &&
-            (!recherche || user.identifiant.toLowerCase().includes(recherche.toLowerCase()))
-          )
-          .map((user) => (
-          <li key={user.id} className="ligne-utilisateur">
-            <div className="info-utilisateur">
-              <span className="email-utilisateur">{user.identifiant}</span>
-              <span className="role-badge">{user.role}</span>
-              {utilisateurConnecte?.user_id === user.id && (
-                <span className="self-badge">vous</span>
-              )}
-            </div>
+      {recherche && utilisateurs.filter((user) =>
+          (!filtreRole || user.role === filtreRole) &&
+          user.identifiant.toLowerCase().includes(recherche.toLowerCase())
+        ).length === 0 && (
+          <p className="aucun-resultat">Utilisateur inexistant.</p>
+        )}
 
-            {utilisateurConnecte?.user_id !== user.id &&
-              user.role !== "admin" && (
-                <button
-                  className="btn-modifier"
-                  onClick={() => ouvrirEdition(user)}
-                >
-                  Modifier
-                </button>
-              )}
-          </li>
-        ))}
-      </ul>
+      {recherche && utilisateurs.filter((user) =>
+          (!filtreRole || user.role === filtreRole) &&
+          user.identifiant.toLowerCase().includes(recherche.toLowerCase())
+        ).length > 0 && (
+        <ul>
+          {utilisateurs
+            .filter((user) =>
+              (!filtreRole || user.role === filtreRole) &&
+              user.identifiant.toLowerCase().includes(recherche.toLowerCase())
+            )
+            .map((user) => (
+            <li key={user.id} className="ligne-utilisateur">
+              <div className="info-utilisateur">
+                <span className="email-utilisateur">{user.identifiant}</span>
+                <span className="role-badge">{user.role}</span>
+                {utilisateurConnecte?.user_id === user.id && (
+                  <span className="self-badge">vous</span>
+                )}
+              </div>
+
+              {utilisateurConnecte?.user_id !== user.id &&
+                user.role !== "admin" && (
+                  <button
+                    className="btn-modifier"
+                    onClick={() => ouvrirEdition(user)}
+                  >
+                    Modifier
+                  </button>
+                )}
+            </li>
+          ))}
+        </ul>
       )}
 
       {enEdition && (

@@ -462,6 +462,14 @@
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
 }
 
+/* Message aucun résultat */
+.aucun-resultat {
+  color: #b91c1c;
+  font-size: 0.9rem;
+  font-style: italic;
+  margin: 0.5rem 0;
+}
+
 /* Titre de section admin */
 .admin-section-title {
   font-size: 1.1rem;

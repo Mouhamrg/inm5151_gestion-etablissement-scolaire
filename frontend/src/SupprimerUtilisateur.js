@@ -64,43 +64,45 @@ function SupprimerUtilisateur({ utilisateurConnecte, rafraichir} ) {
         />
       </div>
 
-      {(recherche || filtreRole) && (
-      <ul>
-        {utilisateurs
-          .filter((user) =>
-            (!filtreRole || user.role === filtreRole) &&
-            (!recherche || user.identifiant.toLowerCase().includes(recherche.toLowerCase()))
-          )
-          .map((user) => (
-          <li key={user.id} className="ligne-utilisateur">
-            <div className="info-utilisateur">
-              <span className="email-utilisateur">
-                {user.identifiant}
-              </span>
+      {recherche && utilisateurs.filter((user) =>
+          (!filtreRole || user.role === filtreRole) &&
+          user.identifiant.toLowerCase().includes(recherche.toLowerCase())
+        ).length === 0 && (
+          <p className="aucun-resultat">Utilisateur inexistant.</p>
+        )}
 
-              <span className="role-badge">
-                {user.role}
-              </span>
+      {recherche && utilisateurs.filter((user) =>
+          (!filtreRole || user.role === filtreRole) &&
+          user.identifiant.toLowerCase().includes(recherche.toLowerCase())
+        ).length > 0 && (
+        <ul>
+          {utilisateurs
+            .filter((user) =>
+              (!filtreRole || user.role === filtreRole) &&
+              user.identifiant.toLowerCase().includes(recherche.toLowerCase())
+            )
+            .map((user) => (
+            <li key={user.id} className="ligne-utilisateur">
+              <div className="info-utilisateur">
+                <span className="email-utilisateur">{user.identifiant}</span>
+                <span className="role-badge">{user.role}</span>
+                {utilisateurConnecte.user_id === user.id && (
+                  <span className="self-badge">vous</span>
+                )}
+              </div>
 
-              {utilisateurConnecte.user_id === user.id && (
-                <span className="self-badge">
-                  vous
-                </span>
+              {utilisateurConnecte?.user_id !== user.id &&
+               user.role !== "admin" && (
+                <button
+                  className="btn-supprimer"
+                  onClick={() => supprimerUtilisateur(user.id)}
+                >
+                  Supprimer
+                </button>
               )}
-            </div>
-
-            {utilisateurConnecte?.user_id !== user.id && 
-             user.role !== "admin" && (
-              <button
-                className="btn-supprimer"
-                onClick={() => supprimerUtilisateur(user.id)}
-              >
-                Supprimer
-              </button>
-            )}
-          </li>
+            </li>
           ))}
-      </ul>
+        </ul>
       )}
     </div>
   );
