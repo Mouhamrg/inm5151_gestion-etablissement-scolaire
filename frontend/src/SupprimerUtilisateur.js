@@ -4,7 +4,7 @@ function SupprimerUtilisateur({ utilisateurConnecte, rafraichir} ) {
 
   const [utilisateurs, setUtilisateurs] = useState([]);
   const [recherche, setRecherche] = useState("");
-  const [filtreRole, setFiltreRole] = useState("eleve");
+  const [filtreRole, setFiltreRole] = useState("");
 
   useEffect(() => {
     chargerUtilisateurs();
@@ -50,18 +50,18 @@ function SupprimerUtilisateur({ utilisateurConnecte, rafraichir} ) {
       <h2 className="admin-card-title">Supprimer un compte utilisateur</h2>
 
       <div className="filtres-utilisateurs">
-        <input
-          type="text"
-          placeholder="Rechercher par identifiant..."
-          value={recherche}
-          onChange={(e) => setRecherche(e.target.value)}
-        />
         <select value={filtreRole} onChange={(e) => setFiltreRole(e.target.value)}>
           <option value="">Tous les rôles</option>
           <option value="enseignant">Enseignant</option>
           <option value="eleve">Élève</option>
           <option value="parent">Parent</option>
         </select>
+        <input
+          type="text"
+          placeholder="Rechercher par identifiant..."
+          value={recherche}
+          onChange={(e) => setRecherche(e.target.value)}
+        />
       </div>
 
       {(recherche || filtreRole) && (

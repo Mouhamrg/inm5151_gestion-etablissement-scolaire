@@ -9,7 +9,7 @@ function ModifierUtilisateur({ utilisateurConnecte, rafraichir }) {
   const [succes, setSucces] = useState("");
   const [chargement, setChargement] = useState(false);
   const [recherche, setRecherche] = useState("");
-  const [filtreRole, setFiltreRole] = useState("eleve");
+  const [filtreRole, setFiltreRole] = useState("");
 
   useEffect(() => {
     chargerUtilisateurs();
@@ -84,18 +84,18 @@ function ModifierUtilisateur({ utilisateurConnecte, rafraichir }) {
       {succes && <div className="succes-message">{succes}</div>}
 
       <div className="filtres-utilisateurs">
-        <input
-          type="text"
-          placeholder="Rechercher par identifiant..."
-          value={recherche}
-          onChange={(e) => setRecherche(e.target.value)}
-        />
         <select value={filtreRole} onChange={(e) => setFiltreRole(e.target.value)}>
           <option value="">Tous les rôles</option>
           <option value="enseignant">Enseignant</option>
           <option value="eleve">Élève</option>
           <option value="parent">Parent</option>
         </select>
+        <input
+          type="text"
+          placeholder="Rechercher par identifiant..."
+          value={recherche}
+          onChange={(e) => setRecherche(e.target.value)}
+        />
       </div>
 
       {(recherche || filtreRole) && (
