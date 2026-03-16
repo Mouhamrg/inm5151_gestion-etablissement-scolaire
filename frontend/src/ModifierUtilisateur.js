@@ -98,6 +98,7 @@ function ModifierUtilisateur({ utilisateurConnecte, rafraichir }) {
         </select>
       </div>
 
+      {(recherche || filtreRole) && (
       <ul>
         {utilisateurs
           .filter((user) =>
@@ -126,6 +127,7 @@ function ModifierUtilisateur({ utilisateurConnecte, rafraichir }) {
           </li>
         ))}
       </ul>
+      )}
 
       {enEdition && (
         <form onSubmit={handleSubmit} className="admin-form modifier-form">

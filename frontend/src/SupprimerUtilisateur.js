@@ -64,6 +64,7 @@ function SupprimerUtilisateur({ utilisateurConnecte, rafraichir} ) {
         </select>
       </div>
 
+      {(recherche || filtreRole) && (
       <ul>
         {utilisateurs
           .filter((user) =>
@@ -100,6 +101,7 @@ function SupprimerUtilisateur({ utilisateurConnecte, rafraichir} ) {
           </li>
           ))}
       </ul>
+      )}
     </div>
   );
 }
