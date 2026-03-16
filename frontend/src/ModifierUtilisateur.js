@@ -118,10 +118,9 @@ function ModifierUtilisateur({ utilisateurConnecte, rafraichir }) {
             .map((user) => (
             <li key={user.id} className="ligne-utilisateur">
               <div className="info-utilisateur">
-                <span className="email-utilisateur">{user.identifiant}</span>
-                {user.nom && user.prenom && (
-                  <span className="nom-utilisateur">{user.prenom} {user.nom}</span>
-                )}
+                <span className="nom-utilisateur">
+                  {user.nom && user.prenom ? `${user.prenom} ${user.nom}` : user.identifiant}
+                </span>
                 <span className="role-badge">{user.role}</span>
                 {utilisateurConnecte?.user_id === user.id && (
                   <span className="self-badge">vous</span>
