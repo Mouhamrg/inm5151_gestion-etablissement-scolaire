@@ -78,6 +78,15 @@ function ModifierUtilisateur({ utilisateurConnecte, rafraichir, onUtilisateurMod
     }
   };
 
+  const filtrer = (user) => {
+    const nom = user.nom && user.prenom ? `${user.prenom} ${user.nom}`.toLowerCase() : user.identifiant.toLowerCase();
+    const matchRole = !filtreRole || user.role === filtreRole;
+    const matchRecherche = !recherche || nom.startsWith(recherche.toLowerCase());
+    return matchRole && matchRecherche;
+  };
+
+  const resultats = utilisateurs.filter(filtrer).slice(0, filtreRole ? undefined : 3);
+
   return (
     <div className="admin-card">
       <h2 className="admin-card-title">Modifier un compte utilisateur</h2>
@@ -99,25 +108,17 @@ function ModifierUtilisateur({ utilisateurConnecte, rafraichir, onUtilisateurMod
         />
       </div>
 
-      {recherche && utilisateurs.filter((user) => {
-          const nom = user.nom && user.prenom ? `${user.prenom} ${user.nom}`.toLowerCase() : user.identifiant.toLowerCase();
-          return (!filtreRole || user.role === filtreRole) && nom.startsWith(recherche.toLowerCase());
-        }).length === 0 && (
+      {recherche && resultats.length === 0 && (
           <p className="aucun-resultat">Utilisateur inexistant.</p>
         )}
 
-      {recherche && utilisateurs.filter((user) => {
-          const nom = user.nom && user.prenom ? `${user.prenom} ${user.nom}`.toLowerCase() : user.identifiant.toLowerCase();
-          return (!filtreRole || user.role === filtreRole) && nom.startsWith(recherche.toLowerCase());
-        }).length > 0 && (
+      {(!recherche && !filtreRole && resultats.length === 0) && (
+          <p className="aucun-resultat">Aucun utilisateur trouvé.</p>
+        )}
+
+      {resultats.length > 0 && (
         <ul>
-          {utilisateurs
-            .filter((user) => {
-              const nom = user.nom && user.prenom ? `${user.prenom} ${user.nom}`.toLowerCase() : user.identifiant.toLowerCase();
-              return (!filtreRole || user.role === filtreRole) && nom.startsWith(recherche.toLowerCase());
-            })
-            .slice(0, filtreRole ? undefined : 3)
-            .map((user) => (
+          {resultats.map((user) => (
             <li key={user.id} className="ligne-utilisateur">
               <div className="info-utilisateur">
                 <span className="nom-utilisateur">

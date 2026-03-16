@@ -59,7 +59,9 @@ function SupprimerUtilisateur({ utilisateurConnecte, rafraichir} ) {
 
   const filtrer = (user) => {
     const nom = user.nom && user.prenom ? `${user.prenom} ${user.nom}`.toLowerCase() : user.identifiant.toLowerCase();
-    return (!filtreRole || user.role === filtreRole) && recherche && nom.startsWith(recherche.toLowerCase());
+    const matchRole = !filtreRole || user.role === filtreRole;
+    const matchRecherche = !recherche || nom.startsWith(recherche.toLowerCase());
+    return matchRole && matchRecherche;
   };
 
   const resultats = utilisateurs.filter(filtrer).slice(0, filtreRole ? undefined : 3);
@@ -88,6 +90,10 @@ function SupprimerUtilisateur({ utilisateurConnecte, rafraichir} ) {
 
       {recherche && resultats.length === 0 && (
         <p className="aucun-resultat">Utilisateur inexistant.</p>
+      )}
+
+      {!recherche && !filtreRole && resultats.length === 0 && (
+        <p className="aucun-resultat">Aucun utilisateur trouvé.</p>
       )}
 
       {resultats.length > 0 && (
