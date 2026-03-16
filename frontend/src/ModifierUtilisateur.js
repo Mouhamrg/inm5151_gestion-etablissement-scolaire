@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-function ModifierUtilisateur({ utilisateurConnecte, rafraichir }) {
+function ModifierUtilisateur({ utilisateurConnecte, rafraichir, onUtilisateurModifie }) {
   const [utilisateurs, setUtilisateurs] = useState([]);
   const [enEdition, setEnEdition] = useState(null);
   const [identifiant, setIdentifiant] = useState("");
@@ -70,6 +70,7 @@ function ModifierUtilisateur({ utilisateurConnecte, rafraichir }) {
       setSucces("Utilisateur modifié avec succès !");
       setEnEdition(null);
       chargerUtilisateurs();
+      if (onUtilisateurModifie) onUtilisateurModifie();
     } catch (err) {
       setErreur("Impossible de contacter le serveur.");
     } finally {
