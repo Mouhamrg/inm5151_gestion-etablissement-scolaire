@@ -1,6 +1,6 @@
 from flask import Blueprint, jsonify, request
 from database import db
-from models import Utilisateur, Eleve, Enseignant, Parent, ParentEleve
+from models import Utilisateur, Eleve, Enseignant, Parent, ParentEleve, Classe
 
 
 api = Blueprint("api", __name__)
@@ -120,6 +120,41 @@ def creer_utilisateur():
         premiere_connexion=True
     )
     db.session.add(nouveau_user)
+    db.session.flush()
+
+    if data['role'] == 'eleve':
+        if not data.get('nom') or not data.get('prenom'):
+            return jsonify({"erreur": "Nom et prénom requis pour un élève"}), 400
+        eleve = Eleve(
+            code_permanent=data['identifiant'],
+            nom=data['nom'],
+            prenom=data['prenom'],
+            utilisateur_id=nouveau_user.id
+        )
+        db.session.add(eleve)
+
+    elif data['role'] == 'parent':
+        if not data.get('nom') or not data.get('prenom'):
+            return jsonify({"erreur": "Nom et prénom requis pour un parent"}), 400
+        parent = Parent(
+            courriel=data['identifiant'],
+            nom=data['nom'],
+            prenom=data['prenom'],
+            utilisateur_id=nouveau_user.id
+        )
+        db.session.add(parent)
+
+    elif data['role'] == 'enseignant':
+        if not data.get('nom') or not data.get('prenom'):
+            return jsonify({"erreur": "Nom et prénom requis pour un enseignant"}), 400
+        enseignant = Enseignant(
+            courriel=data['identifiant'],
+            nom=data['nom'],
+            prenom=data['prenom'],
+            utilisateur_id=nouveau_user.id
+        )
+        db.session.add(enseignant)
+
     db.session.commit()
 
     return jsonify({
