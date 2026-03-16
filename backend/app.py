@@ -17,6 +17,7 @@ app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("DATABASE_URL")
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 if "pytest" in sys.modules:
     app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///:memory:'
+    app.config['TESTING'] = True
 else:
     # Sinon, on est en développement normal, on utilise Postgres
     app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL')
