@@ -5,8 +5,7 @@ function SupprimerUtilisateur({ utilisateurConnecte, rafraichir} ) {
   const [utilisateurs, setUtilisateurs] = useState([]);
   const [recherche, setRecherche] = useState("");
   const [filtreRole, setFiltreRole] = useState("");
-  const [selectionne, setSelectionne] = useState(null);
-  const [confirmer, setConfirmer] = useState(false);
+  const [confirmerSupprId, setConfirmerSupprId] = useState(null);
   const [erreur, setErreur] = useState("");
   const [succes, setSucces] = useState("");
 
@@ -24,19 +23,12 @@ function SupprimerUtilisateur({ utilisateurConnecte, rafraichir} ) {
     }
   };
 
-  const selectionnerUtilisateur = (user) => {
-    setSelectionne(user);
-    setConfirmer(false);
-    setErreur("");
-    setSucces("");
-  };
-
-  const supprimerUtilisateur = async () => {
+  const supprimerUtilisateur = async (userId) => {
     setErreur("");
     setSucces("");
     try {
       const response = await fetch(
-        `http://127.0.0.1:5000/api/users/${selectionne.id}`,
+        `http://127.0.0.1:5000/api/users/${userId}`,
         { method: "DELETE" }
       );
 
@@ -48,8 +40,7 @@ function SupprimerUtilisateur({ utilisateurConnecte, rafraichir} ) {
       }
 
       setSucces("Utilisateur supprimé avec succès !");
-      setSelectionne(null);
-      setConfirmer(false);
+      setConfirmerSupprId(null);
       chargerUtilisateurs();
 
     } catch (err) {
@@ -74,7 +65,7 @@ function SupprimerUtilisateur({ utilisateurConnecte, rafraichir} ) {
       {succes && <div className="succes-message">{succes}</div>}
 
       <div className="filtres-utilisateurs">
-        <select value={filtreRole} onChange={(e) => { setFiltreRole(e.target.value); setSelectionne(null); setConfirmer(false); }}>
+        <select value={filtreRole} onChange={(e) => { setFiltreRole(e.target.value); setConfirmerSupprId(null); }}>
           <option value="">Tous les rôles</option>
           <option value="enseignant">Enseignant</option>
           <option value="eleve">Élève</option>
@@ -84,7 +75,7 @@ function SupprimerUtilisateur({ utilisateurConnecte, rafraichir} ) {
           type="text"
           placeholder="Rechercher par nom..."
           value={recherche}
-          onChange={(e) => { setRecherche(e.target.value); setSelectionne(null); setConfirmer(false); setErreur(""); setSucces(""); }}
+          onChange={(e) => { setRecherche(e.target.value); setConfirmerSupprId(null); setErreur(""); setSucces(""); }}
         />
       </div>
 
@@ -92,50 +83,41 @@ function SupprimerUtilisateur({ utilisateurConnecte, rafraichir} ) {
         <p className="aucun-resultat">Utilisateur inexistant.</p>
       )}
 
-      {!recherche && !filtreRole && resultats.length === 0 && (
-        <p className="aucun-resultat">Aucun utilisateur trouvé.</p>
-      )}
-
       {resultats.length > 0 && (
         <ul>
           {resultats.map((user) => (
-            <li
-              key={user.id}
-              className={`ligne-utilisateur ${selectionne?.id === user.id ? "ligne-selectionnee" : ""}`}
-              onClick={() => {
-                if (utilisateurConnecte?.user_id !== user.id && user.role !== "admin") {
-                  selectionnerUtilisateur(user);
-                }
-              }}
-            >
-              <div className="info-utilisateur">
-                <span className="nom-utilisateur">
-                  {user.nom && user.prenom ? `${user.prenom} ${user.nom}` : user.identifiant}
-                </span>
-                <span className="role-badge">{user.role}</span>
-                {utilisateurConnecte.user_id === user.id && (
-                  <span className="self-badge">vous</span>
+            <li key={user.id} className="ligne-utilisateur-col">
+              <div className="ligne-utilisateur">
+                <div className="info-utilisateur">
+                  <span className="nom-utilisateur">
+                    {user.nom && user.prenom ? `${user.prenom} ${user.nom}` : user.identifiant}
+                  </span>
+                  <span className="role-badge">{user.role}</span>
+                  {utilisateurConnecte.user_id === user.id && (
+                    <span className="self-badge">vous</span>
+                  )}
+                </div>
+
+                {utilisateurConnecte?.user_id !== user.id && user.role !== "admin" && (
+                  <button
+                    className="btn-supprimer"
+                    onClick={() => setConfirmerSupprId(confirmerSupprId === user.id ? null : user.id)}
+                  >
+                    Supprimer
+                  </button>
                 )}
               </div>
+
+              {confirmerSupprId === user.id && (
+                <div className="confirmation-suppression">
+                  <span>Confirmer la suppression ?</span>
+                  <button className="btn-confirmer" onClick={() => supprimerUtilisateur(user.id)}>Oui</button>
+                  <button className="btn-annuler" onClick={() => setConfirmerSupprId(null)}>Non</button>
+                </div>
+              )}
             </li>
           ))}
         </ul>
-      )}
-
-      {selectionne && (
-        <div className="suppression-zone">
-          {confirmer ? (
-            <div className="confirmation-suppression">
-              <span>Confirmer la suppression de <strong>{selectionne.prenom} {selectionne.nom || selectionne.identifiant}</strong> ?</span>
-              <button className="btn-confirmer" onClick={supprimerUtilisateur}>Oui</button>
-              <button className="btn-annuler" onClick={() => setConfirmer(false)}>Non</button>
-            </div>
-          ) : (
-            <button className="btn-supprimer" onClick={() => setConfirmer(true)}>
-              Supprimer
-            </button>
-          )}
-        </div>
       )}
     </div>
   );
