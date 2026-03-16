@@ -93,29 +93,30 @@ function ModifierUtilisateur({ utilisateurConnecte, rafraichir, onUtilisateurMod
         </select>
         <input
           type="text"
-          placeholder="Rechercher par identifiant..."
+          placeholder="Rechercher par nom..."
           value={recherche}
           onChange={(e) => setRecherche(e.target.value)}
         />
       </div>
 
-      {recherche && utilisateurs.filter((user) =>
-          (!filtreRole || user.role === filtreRole) &&
-          user.identifiant.toLowerCase().includes(recherche.toLowerCase())
-        ).length === 0 && (
+      {recherche && utilisateurs.filter((user) => {
+          const nom = user.nom && user.prenom ? `${user.prenom} ${user.nom}`.toLowerCase() : user.identifiant.toLowerCase();
+          return (!filtreRole || user.role === filtreRole) && nom.startsWith(recherche.toLowerCase());
+        }).length === 0 && (
           <p className="aucun-resultat">Utilisateur inexistant.</p>
         )}
 
-      {recherche && utilisateurs.filter((user) =>
-          (!filtreRole || user.role === filtreRole) &&
-          user.identifiant.toLowerCase().includes(recherche.toLowerCase())
-        ).length > 0 && (
+      {recherche && utilisateurs.filter((user) => {
+          const nom = user.nom && user.prenom ? `${user.prenom} ${user.nom}`.toLowerCase() : user.identifiant.toLowerCase();
+          return (!filtreRole || user.role === filtreRole) && nom.startsWith(recherche.toLowerCase());
+        }).length > 0 && (
         <ul>
           {utilisateurs
-            .filter((user) =>
-              (!filtreRole || user.role === filtreRole) &&
-              user.identifiant.toLowerCase().includes(recherche.toLowerCase())
-            )
+            .filter((user) => {
+              const nom = user.nom && user.prenom ? `${user.prenom} ${user.nom}`.toLowerCase() : user.identifiant.toLowerCase();
+              return (!filtreRole || user.role === filtreRole) && nom.startsWith(recherche.toLowerCase());
+            })
+            .slice(0, filtreRole ? undefined : 3)
             .map((user) => (
             <li key={user.id} className="ligne-utilisateur">
               <div className="info-utilisateur">

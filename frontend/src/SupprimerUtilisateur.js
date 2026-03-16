@@ -57,10 +57,12 @@ function SupprimerUtilisateur({ utilisateurConnecte, rafraichir} ) {
     }
   };
 
-  const resultats = utilisateurs.filter((user) =>
-    (!filtreRole || user.role === filtreRole) &&
-    recherche && user.identifiant.toLowerCase().includes(recherche.toLowerCase())
-  );
+  const filtrer = (user) => {
+    const nom = user.nom && user.prenom ? `${user.prenom} ${user.nom}`.toLowerCase() : user.identifiant.toLowerCase();
+    return (!filtreRole || user.role === filtreRole) && recherche && nom.startsWith(recherche.toLowerCase());
+  };
+
+  const resultats = utilisateurs.filter(filtrer).slice(0, filtreRole ? undefined : 3);
 
   return(
     <div className="admin-card">
@@ -78,7 +80,7 @@ function SupprimerUtilisateur({ utilisateurConnecte, rafraichir} ) {
         </select>
         <input
           type="text"
-          placeholder="Rechercher par identifiant..."
+          placeholder="Rechercher par nom..."
           value={recherche}
           onChange={(e) => { setRecherche(e.target.value); setSelectionne(null); setConfirmer(false); setErreur(""); setSucces(""); }}
         />
