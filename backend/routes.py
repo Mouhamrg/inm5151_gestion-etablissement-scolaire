@@ -12,11 +12,26 @@ def home():
 @api.route("/api/users", methods=["GET"])
 def get_users():
     utilisateurs = Utilisateur.query.all()
-    return jsonify([{
-        "id": u.id,
-        "identifiant": u.identifiant,
-        "role": u.role
-    } for u in utilisateurs])
+    result = []
+    for u in utilisateurs:
+        data = {"id": u.id, "identifiant": u.identifiant, "role": u.role, "nom": None, "prenom": None}
+        if u.role == "eleve":
+            eleve = Eleve.query.filter_by(utilisateur_id=u.id).first()
+            if eleve:
+                data["nom"] = eleve.nom
+                data["prenom"] = eleve.prenom
+        elif u.role == "parent":
+            parent = Parent.query.filter_by(utilisateur_id=u.id).first()
+            if parent:
+                data["nom"] = parent.nom
+                data["prenom"] = parent.prenom
+        elif u.role == "enseignant":
+            enseignant = Enseignant.query.filter_by(utilisateur_id=u.id).first()
+            if enseignant:
+                data["nom"] = enseignant.nom
+                data["prenom"] = enseignant.prenom
+        result.append(data)
+    return jsonify(result)
 
 # ============================================
 # CU-01 : S'authentifier
