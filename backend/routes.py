@@ -330,3 +330,28 @@ def creer_classe():
         "message": "Classe créée avec succès",
         "classe_id": nouvelle_classe.id
     }), 201
+
+# ============================================
+# CU-08 : Modifier une classe
+# ============================================
+@api.route("/api/classes/<int:classe_id>", methods=["PUT"])
+def modifier_classe(classe_id):
+    data = request.json
+
+    # Chercher la classe
+    classe = Classe.query.get(classe_id)
+
+    if not classe:
+        return jsonify({"erreur": "Classe non trouvée"}), 404
+
+    # Modifier les champs si fournis
+    if data.get('nom'):
+        classe.nom = data['nom']
+    if data.get('niveau'):
+        classe.niveau = data['niveau']
+    if data.get('annee_scolaire'):
+        classe.annee_scolaire = data['annee_scolaire']
+
+    db.session.commit()
+
+    return jsonify({"message": "Classe modifiée avec succès"}), 200
