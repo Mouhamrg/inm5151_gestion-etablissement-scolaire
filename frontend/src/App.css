@@ -665,3 +665,56 @@
 .btn-primary:active {
   transform: scale(0.98);
 }
+
+/* ===== CU-11/12 : SELECTS + RETIRER AFFECTATION ===== */
+.form-group select {
+  padding: 0.7rem 1rem;
+  border: 1.5px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-family: 'Nunito', sans-serif;
+  background: #fff;
+  transition: border-color 0.2s;
+  outline: none;
+}
+.form-group select:focus {
+  border-color: #2e6da4;
+  box-shadow: 0 0 0 3px rgba(46, 109, 164, 0.15);
+}
+.retirer-onglets { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+.retirer-onglet {
+  padding: 0.45rem 1.1rem;
+  border: 1.5px solid #2e6da4;
+  border-radius: 20px;
+  background: transparent;
+  color: #2e6da4;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.retirer-onglet.actif, .retirer-onglet:hover { background: #2e6da4; color: #fff; }
+.retirer-liste { display: flex; flex-direction: column; gap: 0.6rem; max-height: 280px; overflow-y: auto; }
+.retirer-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.9rem;
+}
+.retirer-vide { color: #9ca3af; font-size: 0.9rem; text-align: center; padding: 1rem 0; }
+.btn-retirer {
+  padding: 0.35rem 0.85rem;
+  background: #ef4444;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.btn-retirer:hover { background: #b91c1c; }
