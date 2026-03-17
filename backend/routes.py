@@ -284,3 +284,49 @@ def lier_parent_eleve(parent_id):
     db.session.commit()
 
     return jsonify({"message": "Parent lié à l'élève avec succès"}), 201
+
+# ============================================
+# CU-07 : Créer une classe
+# ============================================
+@api.route("/api/classes", methods=["GET"])
+def get_classes():
+    classes = Classe.query.all()
+    result = []
+    for c in classes:
+        result.append({
+            "id": c.id,
+            "nom": c.nom,
+            "niveau": c.niveau,
+            "annee_scolaire": c.annee_scolaire
+        })
+    return jsonify(result), 200
+
+@api.route("/api/classes", methods=["POST"])
+def creer_classe():
+    data = request.json
+
+    # Vérifier les champs obligatoires
+    if not data.get('nom') or not data.get('niveau') or not data.get('annee_scolaire'):
+        return jsonify({"erreur": "Nom, niveau et année scolaire requis"}), 400
+
+    # Vérifier si la classe existe déjà
+    classe_existante = Classe.query.filter_by(
+        nom=data['nom'],
+        annee_scolaire=data['annee_scolaire']
+    ).first()
+    if classe_existante:
+        return jsonify({"erreur": "Cette classe existe déjà pour cette année scolaire"}), 409
+
+    # Créer la classe
+    nouvelle_classe = Classe(
+        nom=data['nom'],
+        niveau=data['niveau'],
+        annee_scolaire=data['annee_scolaire']
+    )
+    db.session.add(nouvelle_classe)
+    db.session.commit()
+
+    return jsonify({
+        "message": "Classe créée avec succès",
+        "classe_id": nouvelle_classe.id
+    }), 201
