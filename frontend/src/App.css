@@ -641,3 +641,27 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* Bouton Affecter */
+.btn-primary {
+  background-color: #2f5d8a;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  margin-top: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/* Hover */
+.btn-primary:hover {
+  background-color: #24496b;
+}
+
+/* Effet clic */
+.btn-primary:active {
+  transform: scale(0.98);
+}

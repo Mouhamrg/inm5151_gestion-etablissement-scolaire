@@ -7,6 +7,7 @@ import CreerClasse from "./CreerClasse";
 import ModifierClasse from "./ModifierClasse";
 import logo from "./logoblanc.png";
 import SupprimerClasse from "./SupprimerClasse";
+import AffecterClasse from "./AffecterClasse";
 
 function Dashboard({ utilisateur, onDeconnexion }) {
   const [rafraichir, setRafraichir] = useState(0);
@@ -66,6 +67,7 @@ function Dashboard({ utilisateur, onDeconnexion }) {
               <CreerClasse onClasseCree={() => setRafraichir(r => r + 1)} />
               <ModifierClasse rafraichir={rafraichir} />
               <SupprimerClasse />
+              <AffecterClasse />
             </div>
 
             <div className="admin-section-title">Liens parent-élève</div>
