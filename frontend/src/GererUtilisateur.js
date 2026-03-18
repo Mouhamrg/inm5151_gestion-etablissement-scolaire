@@ -140,7 +140,7 @@ function GererUtilisateur({ utilisateurConnecte, rafraichir, onUtilisateurModifi
         <p className="aucun-resultat">Utilisateur inexistant.</p>
       )}
 
-      {resultats.length > 0 && (
+      {recherche && resultats.length > 0 && (
         <ul>
           {resultats.map((user) => (
             <li key={user.id} className="ligne-utilisateur-col">
