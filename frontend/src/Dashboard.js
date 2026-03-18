@@ -6,9 +6,7 @@ import CreerClasse from "./CreerClasse";
 import ModifierClasse from "./ModifierClasse";
 import logo from "./logoblanc.png";
 import SupprimerClasse from "./SupprimerClasse";
-import AffecterClasse from "./AffecterClasse";
-import AffecterEnseignant from "./AffecterEnseignant";
-import RetirerAffectation from "./RetirerAffectation";
+import GererAffectation from "./GererAffectation";
 
 const MENU = [
   {
@@ -26,9 +24,7 @@ const MENU = [
       { id: "creer-classe", label: "Créer" },
       { id: "modifier-classe", label: "Modifier" },
       { id: "supprimer-classe", label: "Supprimer" },
-      { id: "affecter-eleve", label: "Affecter un élève" },
-      { id: "affecter-enseignant", label: "Affecter un enseignant" },
-      { id: "retirer-affectation", label: "Retirer affectation" },
+      { id: "gerer-affectation", label: "Affectations" },
     ],
   },
   {
@@ -75,12 +71,8 @@ function Dashboard({ utilisateur, onDeconnexion }) {
         return <ModifierClasse rafraichir={rafraichir} />;
       case "supprimer-classe":
         return <SupprimerClasse />;
-      case "affecter-eleve":
-        return <AffecterClasse />;
-      case "affecter-enseignant":
-        return <AffecterEnseignant />;
-      case "retirer-affectation":
-        return <RetirerAffectation />;
+      case "gerer-affectation":
+        return <GererAffectation />;
       case "lier-parent":
         return <LierParentEleve rafraichir={rafraichir} />;
       default:
