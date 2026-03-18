@@ -1,7 +1,6 @@
 from flask import Blueprint, jsonify, request
 from database import db
-from models import Utilisateur, Eleve, Enseignant, Parent, ParentEleve, Classe
-
+from models import Utilisateur, Eleve, Enseignant, Parent, ParentEleve, Classe, AffectationEnseignant, AffectationEleve
 
 api = Blueprint("api", __name__)
 
@@ -384,3 +383,42 @@ def modifier_classe(classe_id):
     db.session.commit()
 
     return jsonify({"message": "Classe modifiée avec succès"}), 200
+# ============================================
+# CU-09 : Supprimer une classe
+# ============================================
+@api.route("/api/classes/<int:classe_id>", methods=["DELETE"])
+def supprimer_classe(classe_id):
+    # Chercher la classe
+    classe = Classe.query.get(classe_id)
+
+    if not classe:
+        return jsonify({"erreur": "Classe non trouvée"}), 404
+
+    #supprimer les affectations liées à la classe
+    AffectationEleve.query.filter_by(classe_id=classe_id).delete()
+    AffectationEnseignant.query.filter_by(classe_id=classe_id).delete()
+
+    db.session.delete(classe)
+    db.session.commit()
+    return jsonify({"message": "Classe supprimée avec succès"}), 200
+
+# ============================================
+# CU-12 : Retirer une affectation
+# ============================================
+def supprimer_affectationEleve(eleve_id, affectationEleve_id):
+    #Chercher l'affectation
+    affectation = AffectationEleve.query.get(id=affectationEleve_id, eleve_id=eleve_id)
+    if not affectation:
+        return jsonify({"erreur": "Affectation non trouvée"}), 404
+    db.session.delete(affectation)
+    db.session.commit()
+    return jsonify({"message": "Affectation de l'élève supprimée avec succès"}), 200
+
+def supprimer_affectationEnseignat(enseignant_id, affectationEnseignant_id):
+    #Chercher l'affectation
+    affectation = AffectationEnseignant.query.get(id=affectationEnseignant_id, enseignant_id=enseignant_id)
+    if not affectation:
+        return jsonify({"erreur": "Affectation non trouvée"}), 404
+    db.session.delete(affectation)
+    db.session.commit()
+    return jsonify({"message": "Affectation de l'enseignant supprimée avec succès"}), 200
