@@ -3,9 +3,8 @@ import CreerUtilisateur from "./CreerUtilisateur";
 import LierParentEleve from "./LierParentEleve";
 import GererUtilisateur from "./GererUtilisateur";
 import CreerClasse from "./CreerClasse";
-import ModifierClasse from "./ModifierClasse";
+import GererClasse from "./GererClasse";
 import logo from "./logoblanc.png";
-import SupprimerClasse from "./SupprimerClasse";
 import GererAffectation from "./GererAffectation";
 
 const MENU = [
@@ -22,8 +21,7 @@ const MENU = [
     icone: "🏫",
     items: [
       { id: "creer-classe", label: "Créer" },
-      { id: "modifier-classe", label: "Modifier" },
-      { id: "supprimer-classe", label: "Supprimer" },
+      { id: "gerer-classe", label: "Gérer" },
       { id: "gerer-affectation", label: "Affectations" },
     ],
   },
@@ -67,10 +65,8 @@ function Dashboard({ utilisateur, onDeconnexion }) {
         return <GererUtilisateur utilisateurConnecte={utilisateur} rafraichir={rafraichir} onUtilisateurModifie={() => setRafraichir(r => r + 1)} />;
       case "creer-classe":
         return <CreerClasse onClasseCree={() => setRafraichir(r => r + 1)} />;
-      case "modifier-classe":
-        return <ModifierClasse rafraichir={rafraichir} />;
-      case "supprimer-classe":
-        return <SupprimerClasse />;
+      case "gerer-classe":
+        return <GererClasse rafraichir={rafraichir} />;
       case "gerer-affectation":
         return <GererAffectation />;
       case "lier-parent":
