@@ -33,6 +33,35 @@ def get_users():
         result.append(data)
     return jsonify(result)
 
+
+@api.route("/api/eleves", methods=["GET"])
+def get_eleves():
+    utilisateurs = Utilisateur.query.filter_by(role="eleve").all()
+    result = []
+    for u in utilisateurs:
+        eleve = Eleve.query.filter_by(utilisateur_id=u.id).first()
+        result.append({
+            "id": eleve.id if eleve else u.id,
+            "nom": eleve.nom if eleve else None,
+            "prenom": eleve.prenom if eleve else None,
+        })
+    return jsonify(result)
+
+
+@api.route("/api/enseignants", methods=["GET"])
+def get_enseignants():
+    utilisateurs = Utilisateur.query.filter_by(role="enseignant").all()
+    result = []
+    for u in utilisateurs:
+        enseignant = Enseignant.query.filter_by(utilisateur_id=u.id).first()
+        result.append({
+            "id": enseignant.id if enseignant else u.id,
+            "nom": enseignant.nom if enseignant else None,
+            "prenom": enseignant.prenom if enseignant else None,
+        })
+    return jsonify(result)
+
+
 # ============================================
 # CU-01 : S'authentifier
 # ============================================
