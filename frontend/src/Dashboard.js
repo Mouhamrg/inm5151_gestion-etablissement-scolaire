@@ -1,8 +1,7 @@
 import { useState } from "react";
 import CreerUtilisateur from "./CreerUtilisateur";
 import LierParentEleve from "./LierParentEleve";
-import ModifierUtilisateur from "./ModifierUtilisateur";
-import SupprimerUtilisateur from "./SupprimerUtilisateur";
+import GererUtilisateur from "./GererUtilisateur";
 import CreerClasse from "./CreerClasse";
 import ModifierClasse from "./ModifierClasse";
 import logo from "./logoblanc.png";
@@ -17,8 +16,7 @@ const MENU = [
     icone: "👤",
     items: [
       { id: "creer-utilisateur", label: "Créer" },
-      { id: "modifier-utilisateur", label: "Modifier" },
-      { id: "supprimer-utilisateur", label: "Supprimer" },
+      { id: "gerer-utilisateur", label: "Modifier / Supprimer" },
     ],
   },
   {
@@ -69,10 +67,8 @@ function Dashboard({ utilisateur, onDeconnexion }) {
     switch (sectionActive) {
       case "creer-utilisateur":
         return <CreerUtilisateur onUtilisateurCree={() => setRafraichir(r => r + 1)} />;
-      case "modifier-utilisateur":
-        return <ModifierUtilisateur utilisateurConnecte={utilisateur} rafraichir={rafraichir} onUtilisateurModifie={() => setRafraichir(r => r + 1)} />;
-      case "supprimer-utilisateur":
-        return <SupprimerUtilisateur utilisateurConnecte={utilisateur} rafraichir={rafraichir} />;
+      case "gerer-utilisateur":
+        return <GererUtilisateur utilisateurConnecte={utilisateur} rafraichir={rafraichir} onUtilisateurModifie={() => setRafraichir(r => r + 1)} />;
       case "creer-classe":
         return <CreerClasse onClasseCree={() => setRafraichir(r => r + 1)} />;
       case "modifier-classe":
