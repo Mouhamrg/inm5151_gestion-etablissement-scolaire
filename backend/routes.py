@@ -405,6 +405,7 @@ def supprimer_classe(classe_id):
 # ============================================
 # CU-12 : Retirer une affectation
 # ============================================
+@api.route("/api/eleves/<int:eleve_id>/affectations/<int:affectation_id>", methods=["DELETE"])
 def supprimer_affectationEleve(eleve_id, affectationEleve_id):
     #Chercher l'affectation
     affectation = AffectationEleve.query.get(id=affectationEleve_id, eleve_id=eleve_id)
@@ -414,6 +415,7 @@ def supprimer_affectationEleve(eleve_id, affectationEleve_id):
     db.session.commit()
     return jsonify({"message": "Affectation de l'élève supprimée avec succès"}), 200
 
+@api.route("/api/enseignants/<int:enseignant_id>/affectations/<int:affectation_id>", methods=["DELETE"])
 def supprimer_affectationEnseignat(enseignant_id, affectationEnseignant_id):
     #Chercher l'affectation
     affectation = AffectationEnseignant.query.get(id=affectationEnseignant_id, enseignant_id=enseignant_id)
