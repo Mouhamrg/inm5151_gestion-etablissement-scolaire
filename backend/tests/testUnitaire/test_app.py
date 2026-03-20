@@ -2,12 +2,6 @@ import pytest
 import sys
 import os
 
-os.environ["MODE_TEST"] = "True"
-
-chemin_backend = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "../../..", "backend")
-)
-sys.path.insert(0, chemin_backend)
 from app import app
 from database import db
 from models import (
@@ -21,6 +15,13 @@ from models import (
     ParentEleve,
     ResultatScolaire,
 )
+
+os.environ["MODE_TEST"] = "True"
+
+chemin_backend = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "../../..", "backend")
+)
+sys.path.insert(0, chemin_backend)
 
 
 @pytest.fixture(scope="session")
