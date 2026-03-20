@@ -3,10 +3,9 @@ Tests d'intégration pour les cas d'utilisation (CU) de l'API backend.
 Chaque test appelle les vrais endpoints HTTP et vérifie la base (SQLite en mémoire).
 """
 import json
-import pytest
 
 from models import Parent, Eleve
-from database import db  
+from database import db
 
 
 # ========== Route de santé ==========
