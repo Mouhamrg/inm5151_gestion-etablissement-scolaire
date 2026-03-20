@@ -383,7 +383,7 @@ def modifier_classe(classe_id):
     db.session.commit()
 
     return jsonify({"message": "Classe modifiée avec succès"}), 200
-
+    
 # ============================================
 # CU-09 : Supprimer une classe
 # ============================================
@@ -438,6 +438,44 @@ def affecter_eleve_classe():
 
     return jsonify({
         "message": "Élève affecté à la classe avec succès",
+        "affectation_id": nouvelle_affectation.id
+    }), 201
+
+# ============================================
+# CU-11 : Affecter un enseignant à une classe
+# ============================================
+@api.route("/api/affectations/enseignant", methods=["POST"])
+def affecter_enseignant_classe():
+    data = request.json
+
+    if not data.get('enseignant_id') or not data.get('classe_id'):
+        return jsonify({"erreur": "enseignant_id et classe_id requis"}), 400
+
+    enseignant = Enseignant.query.get(data['enseignant_id'])
+    if not enseignant:
+        return jsonify({"erreur": "Enseignant non trouvé"}), 404
+
+    classe = Classe.query.get(data['classe_id'])
+    if not classe:
+        return jsonify({"erreur": "Classe non trouvée"}), 404
+
+    affectation_existante = AffectationEnseignant.query.filter_by(
+        enseignant_id=enseignant.id,
+        classe_id=classe.id
+    ).first()
+    
+    if affectation_existante:
+        return jsonify({"erreur": "Cet enseignant est déjà affecté à cette classe"}), 409
+
+    nouvelle_affectation = AffectationEnseignant(
+        enseignant_id=enseignant.id,
+        classe_id=classe.id
+    )
+    db.session.add(nouvelle_affectation)
+    db.session.commit()
+
+    return jsonify({
+        "message": "Enseignant affecté à la classe avec succès",
         "affectation_id": nouvelle_affectation.id
     }), 201
 
