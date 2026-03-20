@@ -151,11 +151,12 @@ class TestCU03CreerUtilisateur:
         """Création utilisateur avec identifiant et rôle valides."""
         r = client.post(
             "/api/users",
-            data=json.dumps({
+            json={
                 "identifiant": "nouveau.user@test.ca",
                 "role": "enseignant",
-            }),
-            content_type="application/json",
+                "nom": "Dupont",
+                "prenom": "Jean"         
+            }
         )
         assert r.status_code == 201
         data = r.get_json()
@@ -313,3 +314,131 @@ class TestCU06LierParentEleve:
         response2 = client.post(url, json=payload)
         assert response2.status_code == 409
         assert "existe déjà" in response2.get_json().get("erreur", "").lower()
+
+
+# ========== CU-10 : Affecter un élève à une classe ==========
+class TestCU10AffecterEleveClasse:
+    def test_affecter_eleve_classe_ok(self, client, eleve_et_classe):
+        """Affectation élève-classe réussie."""
+        response = client.post(
+            "/api/affectations/eleve",
+            json={
+                "eleve_id": eleve_et_classe["eleve_id"],
+                "classe_id": eleve_et_classe["classe_id"]
+            }
+        )
+        
+        assert response.status_code == 201
+        data = response.get_json()
+        assert "message" in data
+        assert "affectation_id" in data
+        assert "succès" in data["message"].lower() or "affecté" in data["message"].lower()
+
+    def test_affecter_eleve_classe_sans_eleve_id(self, client, eleve_et_classe):
+        """400 si eleve_id manquant."""
+        response = client.post(
+            "/api/affectations/eleve",
+            json={"classe_id": eleve_et_classe["classe_id"]}
+        )
+        assert response.status_code == 400
+        assert "requis" in response.get_json().get("erreur", "").lower()
+
+    def test_affecter_eleve_classe_sans_classe_id(self, client, eleve_et_classe):
+        """400 si classe_id manquant."""
+        response = client.post(
+            "/api/affectations/eleve",
+            json={"eleve_id": eleve_et_classe["eleve_id"]}
+        )
+        assert response.status_code == 400
+
+    def test_affecter_eleve_classe_eleve_inexistant(self, client, eleve_et_classe):
+        """404 si élève non trouvé."""
+        response = client.post(
+            "/api/affectations/eleve",
+            json={"eleve_id": 99999, "classe_id": eleve_et_classe["classe_id"]}
+        )
+        assert response.status_code == 404
+        assert "élève non trouvé" in response.get_json().get("erreur", "").lower()
+
+    def test_affecter_eleve_classe_classe_inexistante(self, client, eleve_et_classe):
+        """404 si classe non trouvée."""
+        response = client.post(
+            "/api/affectations/eleve",
+            json={"eleve_id": eleve_et_classe["eleve_id"], "classe_id": 99999}
+        )
+        assert response.status_code == 404
+        assert "classe non trouvée" in response.get_json().get("erreur", "").lower()
+
+    def test_affecter_eleve_classe_deja_affecte(self, client, eleve_et_classe):
+        """409 si l'élève est déjà affecté à cette classe."""
+        # Première affectation
+        client.post(
+            "/api/affectations/eleve",
+            json={
+                "eleve_id": eleve_et_classe["eleve_id"],
+                "classe_id": eleve_et_classe["classe_id"]
+            }
+        )
+        
+        # Deuxième affectation (doit échouer)
+        response = client.post(
+            "/api/affectations/eleve",
+            json={
+                "eleve_id": eleve_et_classe["eleve_id"],
+                "classe_id": eleve_et_classe["classe_id"]
+            }
+        )
+        assert response.status_code == 409
+        assert "déjà affecté" in response.get_json().get("erreur", "").lower()
+
+
+# ========== CU-11 : Affecter un enseignant à une classe ==========
+class TestCU11AffecterEnseignantClasse:
+    def test_affecter_enseignant_classe_ok(self, client, enseignant_et_classe):
+        """Affectation enseignant-classe réussie."""
+        response = client.post(
+            "/api/affectations/enseignant",
+            json={
+                "enseignant_id": enseignant_et_classe["enseignant_id"],
+                "classe_id": enseignant_et_classe["classe_id"],
+                "matiere": "Mathématiques"  # Ajouté
+            }
+        )
+        assert response.status_code == 201
+
+    def test_affecter_enseignant_classe_sans_matiere(self, client, enseignant_et_classe):
+        """400 si matière manquante."""
+        response = client.post(
+            "/api/affectations/enseignant",
+            json={
+                "enseignant_id": enseignant_et_classe["enseignant_id"],
+                "classe_id": enseignant_et_classe["classe_id"]
+                # matiere manquante
+            }
+        )
+        assert response.status_code == 400
+        assert "matiere requis" in response.get_json().get("erreur", "").lower()
+
+    def test_affecter_enseignant_classe_deja_affecte(self, client, enseignant_et_classe):
+        """409 si l'enseignant est déjà affecté à cette classe."""
+        # Première affectation
+        client.post(
+            "/api/affectations/enseignant",
+            json={
+                "enseignant_id": enseignant_et_classe["enseignant_id"],
+                "classe_id": enseignant_et_classe["classe_id"],
+                "matiere": "Mathématiques"
+            }
+        )
+        
+        # Deuxième affectation (doit échouer)
+        response = client.post(
+            "/api/affectations/enseignant",
+            json={
+                "enseignant_id": enseignant_et_classe["enseignant_id"],
+                "classe_id": enseignant_et_classe["classe_id"],
+                "matiere": "Français"  # Même enseignant/classe mais matière différente
+            }
+        )
+        assert response.status_code == 409
+        assert "déjà affecté" in response.get_json().get("erreur", "").lower()
