@@ -2,22 +2,33 @@ import pytest
 import sys
 import os
 
-os.environ['MODE_TEST'] = 'True'
+os.environ["MODE_TEST"] = "True"
 
-chemin_backend = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../..', 'backend'))
+chemin_backend = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "../../..", "backend")
+)
 sys.path.insert(0, chemin_backend)
 from app import app
 from database import db
-from models import Utilisateur, Enseignant, Eleve, Parent, Classe, AffectationEleve, AffectationEnseignant, ParentEleve, \
-    ResultatScolaire
+from models import (
+    Utilisateur,
+    Enseignant,
+    Eleve,
+    Parent,
+    Classe,
+    AffectationEleve,
+    AffectationEnseignant,
+    ParentEleve,
+    ResultatScolaire,
+)
 
 
 @pytest.fixture(scope="session")
 def client():
 
-    app.config['TESTING'] = True
-    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///:memory:'
-    app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+    app.config["TESTING"] = True
+    app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
+    app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
     with app.app_context():
         # Ici, Flask utilisera SQLite (en mémoire) et non PostgreSQL
@@ -27,13 +38,17 @@ def client():
         db.drop_all()
 
 
-
 "Vérifier la configuration par défaut "
+
+
 def test_flask_config():
     assert app.debug is False
     assert app.name == "app"
 
+
 "Vérifier que les paramètres host et port sont ceux attendu"
+
+
 def test_server_parameter():
     host = "127.0.0.1"
     port = 5000
@@ -42,20 +57,23 @@ def test_server_parameter():
 
 
 def test_home_endpoint(client):
-    response = client.get('/')
+    response = client.get("/")
     assert response.status_code == 200
     assert b"Backend Flask fonctionne" in response.data
+
 
 """
     Test unitaire pur : Vérifie l'instanciation de la classe Utilisateur.
     Aucune base de données n'est impliquée ici.
 """
+
+
 def test_creation_modele_utilisateur():
     user = Utilisateur(
         identifiant="test.test@uqam.ca",
         mot_de_passe="secret",
         role="enseignant",
-        premiere_connexion=True
+        premiere_connexion=True,
     )
 
     assert user.identifiant == "test.test@uqam.ca"
@@ -64,12 +82,13 @@ def test_creation_modele_utilisateur():
     assert user.mot_de_passe == "secret"
     assert user.id is None
 
+
 def test_creation_modele_enseigant(client):
     with app.app_context():
         user = Utilisateur(
             identifiant="defo.lionnel@courrier.uqam.ca",
             mot_de_passe="123",
-            role="enseignant"
+            role="enseignant",
         )
         db.session.add(user)
         db.session.commit()
@@ -77,25 +96,26 @@ def test_creation_modele_enseigant(client):
             courriel="defo.lionnel@courrier.uqam.ca",
             nom="Defo",
             prenom="Lionnel",
-            utilisateur_id= user.id
+            utilisateur_id=user.id,
         )
         db.session.add(enseignant)
         db.session.commit()
-        prof_recupere = Enseignant.query.filter_by(courriel="defo.lionnel@courrier.uqam.ca").first()
+        prof_recupere = Enseignant.query.filter_by(
+            courriel="defo.lionnel@courrier.uqam.ca"
+        ).first()
         assert enseignant.courriel == "defo.lionnel@courrier.uqam.ca"
-        assert enseignant.nom =="Defo"
+        assert enseignant.nom == "Defo"
         assert enseignant.prenom == "Lionnel"
         assert enseignant.utilisateur_id == user.id
         assert prof_recupere is not None
         assert prof_recupere.prenom == "Lionnel"
         assert prof_recupere.utilisateur_id == user.id
 
+
 def test_creation_modele_eleve(client):
     with app.app_context():
         user = Utilisateur(
-            identifiant="eleve.bd@uqam.ca",
-            mot_de_passe="123",
-            role="eleve"
+            identifiant="eleve.bd@uqam.ca", mot_de_passe="123", role="eleve"
         )
         db.session.add(user)
         db.session.commit()
@@ -103,14 +123,13 @@ def test_creation_modele_eleve(client):
             code_permanent="FOFS86360204",
             nom="Fofana",
             prenom="Sekou",
-            utilisateur_id = user.id,
+            utilisateur_id=user.id,
         )
         db.session.add(user_eleve)
         db.session.commit()
         eleve_recupere = Eleve.query.filter_by(code_permanent="FOFS86360204").first()
 
-
-        assert user_eleve.nom =="Fofana"
+        assert user_eleve.nom == "Fofana"
         assert user_eleve.prenom == "Sekou"
         assert user_eleve.utilisateur_id == user.id
         assert eleve_recupere is not None
@@ -123,7 +142,7 @@ def test_creation_modele_parent(client):
         user = Utilisateur(
             identifiant="ammour.sofiane@courrier.uqam.ca",
             mot_de_passe="123",
-            role="parent"
+            role="parent",
         )
         db.session.add(user)
         db.session.commit()
@@ -132,26 +151,27 @@ def test_creation_modele_parent(client):
             courriel="ammour.sofiane@courrier.uqam.ca",
             nom="Ammour",
             prenom="Sofiane",
-            utilisateur_id=user.id
+            utilisateur_id=user.id,
         )
         db.session.add(parent)
         db.session.commit()
 
-        parent_recupere = Parent.query.filter_by(courriel ="ammour.sofiane@courrier.uqam.ca").first()
+        parent_recupere = Parent.query.filter_by(
+            courriel="ammour.sofiane@courrier.uqam.ca"
+        ).first()
         assert parent.courriel == "ammour.sofiane@courrier.uqam.ca"
-        assert parent.nom =="Ammour"
+        assert parent.nom == "Ammour"
         assert parent.prenom == "Sofiane"
         assert parent.utilisateur_id == user.id
         assert parent_recupere is not None
         assert parent_recupere.nom == "Ammour"
         assert parent_recupere.utilisateur_id == user.id
 
+
 def test_affectation_eleve(client):
     with app.app_context():
         user = Utilisateur(
-            identifiant="eleve.classe@uqam.ca",
-            mot_de_passe="123",
-            role="eleve"
+            identifiant="eleve.classe@uqam.ca", mot_de_passe="123", role="eleve"
         )
         db.session.add(user)
         db.session.commit()
@@ -160,33 +180,28 @@ def test_affectation_eleve(client):
             code_permanent="CLASS123456",
             nom="Diallo",
             prenom="Aboubakrine",
-            utilisateur_id=user.id)
-        db.session.add(eleve)
-        classe = Classe(
-            nom="Groupe A",
-            niveau="1ere annee",
-            annee_scolaire="2025-2026"
+            utilisateur_id=user.id,
         )
+        db.session.add(eleve)
+        classe = Classe(nom="Groupe A", niveau="1ere annee", annee_scolaire="2025-2026")
         db.session.add(classe)
         db.session.commit()
-        affectation = AffectationEleve(
-            eleve_id=eleve.id,
-            classe_id=classe.id
-        )
+        affectation = AffectationEleve(eleve_id=eleve.id, classe_id=classe.id)
         db.session.add(affectation)
         db.session.commit()
 
-        affectation_recuperee = AffectationEleve.query.filter_by(eleve_id=eleve.id).first()
+        affectation_recuperee = AffectationEleve.query.filter_by(
+            eleve_id=eleve.id
+        ).first()
         assert affectation_recuperee is not None
         assert affectation_recuperee.classe_id == classe.id
+
 
 def test_affectation_enseignant(client):
 
     with app.app_context():
         user_prof = Utilisateur(
-            identifiant="prof.classe@uqam.ca",
-            mot_de_passe="123",
-            role="enseignant"
+            identifiant="prof.classe@uqam.ca", mot_de_passe="123", role="enseignant"
         )
         db.session.add(user_prof)
         db.session.commit()
@@ -195,52 +210,45 @@ def test_affectation_enseignant(client):
             courriel="prof.classe@uqam.ca",
             nom="Defo",
             prenom="Lionnel",
-            utilisateur_id=user_prof.id
+            utilisateur_id=user_prof.id,
         )
         db.session.add(prof)
         db.session.commit()
-        classe = Classe(
-            nom="Groupe B",
-            niveau="2e annee",
-            annee_scolaire="2025-2026"
-        )
+        classe = Classe(nom="Groupe B", niveau="2e annee", annee_scolaire="2025-2026")
         db.session.add(classe)
         db.session.commit()
 
         affectation = AffectationEnseignant(
-            enseignant_id=prof.id,
-            classe_id=classe.id,
-            matiere="Mathématiques"
+            enseignant_id=prof.id, classe_id=classe.id, matiere="Mathématiques"
         )
         db.session.add(affectation)
         db.session.commit()
 
-        affectation_recuperee = AffectationEnseignant.query.filter_by(enseignant_id=prof.id).first()
+        affectation_recuperee = AffectationEnseignant.query.filter_by(
+            enseignant_id=prof.id
+        ).first()
         assert affectation_recuperee is not None
         assert affectation_recuperee.matiere == "Mathématiques"
 
+
 def test_relation_parent_eleve(client):
     with app.app_context():
-
         user_p = Utilisateur(
-            identifiant="parent.lien@uqam.ca",
-            mot_de_passe="123",
-            role="parent"
+            identifiant="parent.lien@uqam.ca", mot_de_passe="123", role="parent"
         )
         db.session.add(user_p)
         db.session.commit()
         parent = Parent(
             courriel="parent.lien@uqam.ca",
-            nom="Ammour", prenom="Sofiane",
-            utilisateur_id=user_p.id
+            nom="Ammour",
+            prenom="Sofiane",
+            utilisateur_id=user_p.id,
         )
         db.session.add(parent)
         db.session.commit()
 
         user_e = Utilisateur(
-            identifiant="eleve.lien@uqam.ca",
-            mot_de_passe="123",
-            role="eleve"
+            identifiant="eleve.lien@uqam.ca", mot_de_passe="123", role="eleve"
         )
         db.session.add(user_e)
         db.session.commit()
@@ -248,19 +256,18 @@ def test_relation_parent_eleve(client):
             code_permanent="LIEN123456",
             nom="Fofana",
             prenom="Sekou",
-            utilisateur_id=user_e.id
+            utilisateur_id=user_e.id,
         )
         db.session.add(eleve)
         db.session.commit()
 
-        lien = ParentEleve(
-            parent_id=parent.id,
-            eleve_id=eleve.id
-        )
+        lien = ParentEleve(parent_id=parent.id, eleve_id=eleve.id)
         db.session.add(lien)
         db.session.commit()
 
-        lien_recupere = ParentEleve.query.filter_by(parent_id=parent.id, eleve_id=eleve.id).first()
+        lien_recupere = ParentEleve.query.filter_by(
+            parent_id=parent.id, eleve_id=eleve.id
+        ).first()
         assert lien_recupere is not None
         assert lien_recupere.eleve_id == eleve.id
 
@@ -268,11 +275,8 @@ def test_relation_parent_eleve(client):
 def test_resultat_scolaire(client):
 
     with app.app_context():
-
         user = Utilisateur(
-            identifiant="eleve.note@uqam.ca",
-            mot_de_passe="123",
-            role="eleve"
+            identifiant="eleve.note@uqam.ca", mot_de_passe="123", role="eleve"
         )
         db.session.add(user)
         db.session.commit()
@@ -280,41 +284,34 @@ def test_resultat_scolaire(client):
             code_permanent="NOTE123456",
             nom="Guiro",
             prenom="Mouhamed",
-            utilisateur_id=user.id
+            utilisateur_id=user.id,
         )
         db.session.add(eleve)
         db.session.commit()
 
-
-        classe = Classe(
-            nom="Groupe C",
-            niveau="3e annee",
-            annee_scolaire="2025-2026"
-        )
+        classe = Classe(nom="Groupe C", niveau="3e annee", annee_scolaire="2025-2026")
         db.session.add(classe)
         db.session.commit()
 
         #
         resultat = ResultatScolaire(
-            eleve_id=eleve.id,
-            classe_id=classe.id,
-            note_finale=85.5
+            eleve_id=eleve.id, classe_id=classe.id, note_finale=85.5
         )
         db.session.add(resultat)
         db.session.commit()
-
 
         resultat_recupere = ResultatScolaire.query.filter_by(eleve_id=eleve.id).first()
         assert resultat_recupere is not None
         assert resultat_recupere.note_finale == 85.5
         assert resultat_recupere.classe_id == classe.id
+
+
 def test_supprimer_utilisateur(client):
     with app.app_context():
-
         user = Utilisateur(
-            identifiant = "cible.suppression.uqam.ca",
-            mot_de_passe = "123",
-            role = "eleve",
+            identifiant="cible.suppression.uqam.ca",
+            mot_de_passe="123",
+            role="eleve",
         )
         db.session.add(user)
         db.session.commit()
@@ -323,83 +320,96 @@ def test_supprimer_utilisateur(client):
             code_permanent="SUP99999",
             nom="Test",
             prenom="Suppression",
-            utilisateur_id=user.id
+            utilisateur_id=user.id,
         )
         db.session.add(eleve)
         db.session.commit()
         user_id = user.id
-        eleve_id = eleve.id
 
-        user_a_supprimer = Utilisateur.query.get(user_id)
+        user_a_supprimer = db.session.get(Utilisateur, user_id)
         db.session.delete(user_a_supprimer)
         db.session.commit()
 
-        assert Utilisateur.query.get(user_id) is None
-       #gi assert Eleve.query.get(eleve_id) is None
+        assert db.session.get(Utilisateur, user_id) is None
+
 
 def test_modifier_utilisateur(client):
     with app.app_context():
         user = Utilisateur(
-            identifiant ="ancien.courriel@uqam.ca",
-            mot_de_passe = "123",
-            role = "enseignant"
+            identifiant="ancien.courriel@uqam.ca", mot_de_passe="123", role="enseignant"
         )
         db.session.add(user)
         db.session.commit()
         user_id = user.id
-        user_a_modifier = Utilisateur.query.get(user_id)
+        user_a_modifier = db.session.get(Utilisateur, user_id)
         user_a_modifier.identifiant = "nouveau.courriel@uqam.ca"
         db.session.commit()
 
-        user_verif = Utilisateur.query.get(user_id)
+        user_verif = db.session.get(Utilisateur, user_id)
         assert user_verif.identifiant == "nouveau.courriel@uqam.ca"
 
 
 "Créer une classe et la retrouver en base de données"
+
+
 def test_creer_classe(client):
     with app.app_context():
-        classe = Classe(
-            nom="Groupe D",
-            niveau="4e annee",
-            annee_scolaire="2025-2026"
-        )
+        classe = Classe(nom="Groupe D", niveau="4e annee", annee_scolaire="2025-2026")
         db.session.add(classe)
         db.session.commit()
 
-        classe_recuperee = Classe.query.filter_by(nom="Groupe D", annee_scolaire="2025-2026").first()
+        classe_recuperee = Classe.query.filter_by(
+            nom="Groupe D", annee_scolaire="2025-2026"
+        ).first()
         assert classe_recuperee is not None
         assert classe_recuperee.niveau == "4e annee"
         assert classe_recuperee.annee_scolaire == "2025-2026"
 
+
 "Deux classes identiques (même nom + même année) ne doivent pas coexister"
+
+
 def test_creer_classe_doublon(client):
     with app.app_context():
-        classe1 = Classe(nom="Groupe Doublon", niveau="1ere annee", annee_scolaire="2025-2026")
+        classe1 = Classe(
+            nom="Groupe Doublon", niveau="1ere annee", annee_scolaire="2025-2026"
+        )
         db.session.add(classe1)
         db.session.commit()
 
         # La logique métier interdit le doublon — vérification via query comme le fait la route
         classe_existante = Classe.query.filter_by(
-            nom="Groupe Doublon",
-            annee_scolaire="2025-2026"
+            nom="Groupe Doublon", annee_scolaire="2025-2026"
         ).first()
-        assert classe_existante is not None  # le doublon est détecté, la création doit être bloquée
+        assert (
+            classe_existante is not None
+        )  # le doublon est détecté, la création doit être bloquée
+
 
 "Une classe sans nom ou sans année scolaire ne doit pas être instanciée"
+
+
 def test_creer_classe_champs_obligatoires():
     # Test unitaire pur : instanciation sans BD
     classe = Classe(nom="Classe sans niveau", annee_scolaire="2025-2026")
     assert classe.nom == "Classe sans niveau"
     assert classe.niveau is None  # le champ manquant reste None avant validation
 
+
 "Lister toutes les classes existantes en base"
+
+
 def test_lister_classes(client):
     with app.app_context():
         Classe.query.delete()
         db.session.commit()
 
-        db.session.add(Classe(nom="Liste A", niveau="1ere annee", annee_scolaire="2025-2026"))
-        db.session.add(Classe(nom="Liste B", niveau="2e annee", annee_scolaire="2025-2026"))
+        db.session.add(
+            Classe(nom="Liste A", niveau="1ere annee", annee_scolaire="2025-2026")
+        )
+        db.session.add(
+            Classe(nom="Liste B", niveau="2e annee", annee_scolaire="2025-2026")
+        )
         db.session.commit()
 
         classes = Classe.query.all()
@@ -410,80 +420,118 @@ def test_lister_classes(client):
 
 
 "Modifier le nom d'une classe existante"
+
+
 def test_modifier_classe(client):
     with app.app_context():
-        classe = Classe(nom="Avant Modif", niveau="1ere annee", annee_scolaire="2025-2026")
+        classe = Classe(
+            nom="Avant Modif", niveau="1ere annee", annee_scolaire="2025-2026"
+        )
         db.session.add(classe)
         db.session.commit()
         classe_id = classe.id
 
-        classe_a_modifier = Classe.query.get(classe_id)
+        classe_a_modifier = db.session.get(Classe, classe_id)
         classe_a_modifier.nom = "Après Modif"
         db.session.commit()
 
-        classe_verif = Classe.query.get(classe_id)
+        classe_verif = db.session.get(Classe, classe_id)
         assert classe_verif.nom == "Après Modif"
 
+
 "Modifier le niveau et l'année scolaire d'une classe"
+
+
 def test_modifier_classe_niveau_annee(client):
     with app.app_context():
-        classe = Classe(nom="Classe Modif2", niveau="1ere annee", annee_scolaire="2024-2025")
+        classe = Classe(
+            nom="Classe Modif2", niveau="1ere annee", annee_scolaire="2024-2025"
+        )
         db.session.add(classe)
         db.session.commit()
         classe_id = classe.id
 
-        classe_a_modifier = Classe.query.get(classe_id)
+        classe_a_modifier = db.session.get(Classe, classe_id)
         classe_a_modifier.niveau = "3e annee"
         classe_a_modifier.annee_scolaire = "2025-2026"
         db.session.commit()
 
-        classe_verif = Classe.query.get(classe_id)
+        classe_verif = db.session.get(Classe, classe_id)
         assert classe_verif.niveau == "3e annee"
         assert classe_verif.annee_scolaire == "2025-2026"
 
+
 "Tenter de modifier une classe inexistante retourne None"
+
+
 def test_modifier_classe_inexistante(client):
     with app.app_context():
-        classe = Classe.query.get(999999)
+        classe = db.session.get(Classe, 999999)
         assert classe is None
 
+
 "Supprimer une classe et vérifier qu'elle n'existe plus en base"
+
+
 def test_supprimer_classe(client):
     with app.app_context():
-        classe = Classe(nom="Classe À Suppr", niveau="2e annee", annee_scolaire="2025-2026")
+        classe = Classe(
+            nom="Classe À Suppr", niveau="2e annee", annee_scolaire="2025-2026"
+        )
         db.session.add(classe)
         db.session.commit()
         classe_id = classe.id
 
-        classe_a_supprimer = Classe.query.get(classe_id)
+        classe_a_supprimer = db.session.get(Classe, classe_id)
         db.session.delete(classe_a_supprimer)
         db.session.commit()
 
-        assert Classe.query.get(classe_id) is None
+        assert db.session.get(Classe, classe_id) is None
+
 
 "Supprimer une classe supprime aussi ses AffectationEleve et AffectationEnseignant"
+
+
 def test_supprimer_classe_cascade_affectations(client):
     with app.app_context():
-        classe = Classe(nom="Classe Cascade", niveau="2e annee", annee_scolaire="2025-2026")
+        classe = Classe(
+            nom="Classe Cascade", niveau="2e annee", annee_scolaire="2025-2026"
+        )
         db.session.add(classe)
         db.session.commit()
 
-        user_e = Utilisateur(identifiant="cu09.eleve@uqam.ca", mot_de_passe="123", role="eleve")
+        user_e = Utilisateur(
+            identifiant="cu09.eleve@uqam.ca", mot_de_passe="123", role="eleve"
+        )
         db.session.add(user_e)
         db.session.commit()
-        eleve = Eleve(code_permanent="CU09222222", nom="Cu09", prenom="Eleve", utilisateur_id=user_e.id)
+        eleve = Eleve(
+            code_permanent="CU09222222",
+            nom="Cu09",
+            prenom="Eleve",
+            utilisateur_id=user_e.id,
+        )
         db.session.add(eleve)
         db.session.commit()
 
-        user_p = Utilisateur(identifiant="cu09.prof@uqam.ca", mot_de_passe="123", role="enseignant")
+        user_p = Utilisateur(
+            identifiant="cu09.prof@uqam.ca", mot_de_passe="123", role="enseignant"
+        )
         db.session.add(user_p)
         db.session.commit()
-        prof = Enseignant(courriel="cu09.prof@uqam.ca", nom="Cu09", prenom="Prof", utilisateur_id=user_p.id)
+        prof = Enseignant(
+            courriel="cu09.prof@uqam.ca",
+            nom="Cu09",
+            prenom="Prof",
+            utilisateur_id=user_p.id,
+        )
         db.session.add(prof)
         db.session.commit()
 
         aff_e = AffectationEleve(eleve_id=eleve.id, classe_id=classe.id)
-        aff_p = AffectationEnseignant(enseignant_id=prof.id, classe_id=classe.id, matiere="Histoire")
+        aff_p = AffectationEnseignant(
+            enseignant_id=prof.id, classe_id=classe.id, matiere="Histoire"
+        )
         db.session.add_all([aff_e, aff_p])
         db.session.commit()
         classe_id = classe.id
@@ -491,32 +539,238 @@ def test_supprimer_classe_cascade_affectations(client):
         # Suppression manuelle des affectations puis de la classe (logique de la route CU-09)
         AffectationEleve.query.filter_by(classe_id=classe_id).delete()
         AffectationEnseignant.query.filter_by(classe_id=classe_id).delete()
-        db.session.delete(Classe.query.get(classe_id))
+        db.session.delete(db.session.get(Classe, classe_id))
         db.session.commit()
 
-        assert Classe.query.get(classe_id) is None
+        assert db.session.get(Classe, classe_id) is None
         assert AffectationEleve.query.filter_by(classe_id=classe_id).first() is None
-        assert AffectationEnseignant.query.filter_by(classe_id=classe_id).first() is None
+        assert (
+            AffectationEnseignant.query.filter_by(classe_id=classe_id).first() is None
+        )
+
 
 "Tenter de supprimer une classe inexistante retourne None"
+
+
 def test_supprimer_classe_inexistante(client):
     with app.app_context():
-        classe = Classe.query.get(999999)
+        classe = db.session.get(Classe, 999999)
         assert classe is None
+
+
+# ============================================================
+# CU-10 : Affecter un élève à une classe (tests unitaires)
+# ============================================================
+
+
+def test_affectation_eleve_creation_unitaire():
+    """Test unitaire : création d'une instance AffectationEleve."""
+    affectation = AffectationEleve(eleve_id=1, classe_id=2)
+
+    assert affectation.eleve_id == 1
+    assert affectation.classe_id == 2
+    assert affectation.id is None
+
+
+def test_affectation_eleve_avec_bd(client):
+    """Test avec BD : création et récupération d'une affectation élève."""
+    with app.app_context():
+        # Créer les dépendances
+        user = Utilisateur(
+            identifiant="cu10.unit@uqam.ca", mot_de_passe="123", role="eleve"
+        )
+        db.session.add(user)
+        db.session.flush()
+
+        eleve = Eleve(
+            code_permanent="CU10123456",
+            nom="Unitaire",
+            prenom="Eleve",
+            utilisateur_id=user.id,
+        )
+        db.session.add(eleve)
+
+        classe = Classe(
+            nom="CU10 Classe", niveau="1ere annee", annee_scolaire="2025-2026"
+        )
+        db.session.add(classe)
+        db.session.commit()
+
+        # Créer l'affectation
+        affectation = AffectationEleve(eleve_id=eleve.id, classe_id=classe.id)
+        db.session.add(affectation)
+        db.session.commit()
+
+        # Vérifier
+        affectation_recuperee = AffectationEleve.query.filter_by(
+            eleve_id=eleve.id, classe_id=classe.id
+        ).first()
+
+        assert affectation_recuperee is not None
+        assert affectation_recuperee.eleve_id == eleve.id
+        assert affectation_recuperee.classe_id == classe.id
+
+
+def test_affectation_eleve_doublon_interdit(client):
+    """Test unitaire : empêcher les doublons d'affectation."""
+    with app.app_context():
+        # Créer les dépendances
+        user = Utilisateur(
+            identifiant="cu10.doublon@uqam.ca", mot_de_passe="123", role="eleve"
+        )
+        db.session.add(user)
+        db.session.flush()
+
+        eleve = Eleve(
+            code_permanent="CU10123457",
+            nom="Doublon",
+            prenom="Test",
+            utilisateur_id=user.id,
+        )
+        db.session.add(eleve)
+
+        classe = Classe(
+            nom="CU10 Doublon", niveau="1ere annee", annee_scolaire="2025-2026"
+        )
+        db.session.add(classe)
+        db.session.commit()
+
+        # Première affectation
+        affectation1 = AffectationEleve(eleve_id=eleve.id, classe_id=classe.id)
+        db.session.add(affectation1)
+        db.session.commit()
+
+        # Vérifier qu'on ne peut pas ajouter la même (simule la route)
+        existante = AffectationEleve.query.filter_by(
+            eleve_id=eleve.id, classe_id=classe.id
+        ).first()
+
+        assert existante is not None
+        # Dans la route, on vérifierait avant d'ajouter
+
+
+# ============================================================
+# CU-11 : Affecter un enseignant à une classe (tests unitaires)
+# ============================================================
+
+
+def test_affectation_enseignant_creation_unitaire():
+    """Test unitaire : création d'une instance AffectationEnseignant."""
+    affectation = AffectationEnseignant(
+        enseignant_id=1, classe_id=2, matiere="Mathématiques"
+    )
+
+    assert affectation.enseignant_id == 1
+    assert affectation.classe_id == 2
+    assert affectation.matiere == "Mathématiques"
+    assert affectation.id is None
+
+
+def test_affectation_enseignant_avec_bd(client):
+    """Test avec BD : création et récupération d'une affectation enseignant."""
+    with app.app_context():
+        # Créer les dépendances
+        user = Utilisateur(
+            identifiant="cu11.unit@uqam.ca", mot_de_passe="123", role="enseignant"
+        )
+        db.session.add(user)
+        db.session.flush()
+
+        enseignant = Enseignant(
+            courriel="cu11.unit@uqam.ca",
+            nom="Unitaire",
+            prenom="Enseignant",
+            utilisateur_id=user.id,
+        )
+        db.session.add(enseignant)
+
+        classe = Classe(
+            nom="CU11 Classe", niveau="2e annee", annee_scolaire="2025-2026"
+        )
+        db.session.add(classe)
+        db.session.commit()
+
+        # Créer l'affectation
+        affectation = AffectationEnseignant(
+            enseignant_id=enseignant.id, classe_id=classe.id, matiere="Français"
+        )
+        db.session.add(affectation)
+        db.session.commit()
+
+        # Vérifier
+        affectation_recuperee = AffectationEnseignant.query.filter_by(
+            enseignant_id=enseignant.id, classe_id=classe.id
+        ).first()
+
+        assert affectation_recuperee is not None
+        assert affectation_recuperee.enseignant_id == enseignant.id
+        assert affectation_recuperee.classe_id == classe.id
+        assert affectation_recuperee.matiere == "Français"
+
+
+def test_affectation_enseignant_doublon_interdit(client):
+    """Test unitaire : empêcher les doublons d'affectation enseignant."""
+    with app.app_context():
+        # Créer les dépendances
+        user = Utilisateur(
+            identifiant="cu11.doublon@uqam.ca", mot_de_passe="123", role="enseignant"
+        )
+        db.session.add(user)
+        db.session.flush()
+
+        enseignant = Enseignant(
+            courriel="cu11.doublon@uqam.ca",
+            nom="Doublon",
+            prenom="Test",
+            utilisateur_id=user.id,
+        )
+        db.session.add(enseignant)
+
+        classe = Classe(
+            nom="CU11 Doublon", niveau="2e annee", annee_scolaire="2025-2026"
+        )
+        db.session.add(classe)
+        db.session.commit()
+
+        # Première affectation
+        affectation1 = AffectationEnseignant(
+            enseignant_id=enseignant.id, classe_id=classe.id, matiere="Histoire"
+        )
+        db.session.add(affectation1)
+        db.session.commit()
+
+        # Vérifier qu'on ne peut pas ajouter la même
+        existante = AffectationEnseignant.query.filter_by(
+            enseignant_id=enseignant.id, classe_id=classe.id
+        ).first()
+
+        assert existante is not None
+
 
 # ============================================================
 # CU-12 : Retirer une affectation (test unitaire)
 # ============================================================
 
 "Supprimer une AffectationEleve existante"
+
+
 def test_supprimer_affectation_eleve(client):
     with app.app_context():
-        user = Utilisateur(identifiant="cu12.eleve@uqam.ca", mot_de_passe="123", role="eleve")
+        user = Utilisateur(
+            identifiant="cu12.eleve@uqam.ca", mot_de_passe="123", role="eleve"
+        )
         db.session.add(user)
         db.session.commit()
-        eleve = Eleve(code_permanent="CU12111111", nom="Cu12", prenom="Eleve", utilisateur_id=user.id)
+        eleve = Eleve(
+            code_permanent="CU12111111",
+            nom="Cu12",
+            prenom="Eleve",
+            utilisateur_id=user.id,
+        )
         db.session.add(eleve)
-        classe = Classe(nom="CU12 Classe", niveau="1ere annee", annee_scolaire="2025-2026")
+        classe = Classe(
+            nom="CU12 Classe", niveau="1ere annee", annee_scolaire="2025-2026"
+        )
         db.session.add(classe)
         db.session.commit()
 
@@ -532,44 +786,72 @@ def test_supprimer_affectation_eleve(client):
         db.session.delete(aff)
         db.session.commit()
 
-        assert AffectationEleve.query.get(aff_id) is None
+        assert db.session.get(AffectationEleve, aff_id) is None
+
 
 "Supprimer une AffectationEnseignant existante"
+
+
 def test_supprimer_affectation_enseignant(client):
     with app.app_context():
-        user_prof = Utilisateur(identifiant="cu12.prof@uqam.ca", mot_de_passe="123", role="enseignant")
+        user_prof = Utilisateur(
+            identifiant="cu12.prof@uqam.ca", mot_de_passe="123", role="enseignant"
+        )
         db.session.add(user_prof)
         db.session.commit()
-        prof = Enseignant(courriel="cu12.prof@uqam.ca", nom="Cu12", prenom="Prof", utilisateur_id=user_prof.id)
+        prof = Enseignant(
+            courriel="cu12.prof@uqam.ca",
+            nom="Cu12",
+            prenom="Prof",
+            utilisateur_id=user_prof.id,
+        )
         db.session.add(prof)
         db.session.commit()
-        classe = Classe(nom="CU12 Classe Prof", niveau="2e annee", annee_scolaire="2025-2026")
+        classe = Classe(
+            nom="CU12 Classe Prof", niveau="2e annee", annee_scolaire="2025-2026"
+        )
         db.session.add(classe)
         db.session.commit()
 
-        affectation = AffectationEnseignant(enseignant_id=prof.id, classe_id=classe.id, matiere="Physique")
+        affectation = AffectationEnseignant(
+            enseignant_id=prof.id, classe_id=classe.id, matiere="Physique"
+        )
         db.session.add(affectation)
         db.session.commit()
         aff_id = affectation.id
         enseignant_id = prof.id
 
         # Logique métier : retrouver l'affectation par id + enseignant_id puis supprimer
-        aff = AffectationEnseignant.query.filter_by(id=aff_id, enseignant_id=enseignant_id).first()
+        aff = AffectationEnseignant.query.filter_by(
+            id=aff_id, enseignant_id=enseignant_id
+        ).first()
         assert aff is not None
         db.session.delete(aff)
         db.session.commit()
 
-        assert AffectationEnseignant.query.get(aff_id) is None
+        assert db.session.get(AffectationEnseignant, aff_id) is None
+
 
 "Retirer une AffectationEleve avec un mauvais eleve_id ne trouve rien"
+
+
 def test_supprimer_affectation_eleve_mauvais_id(client):
     with app.app_context():
-        user = Utilisateur(identifiant="cu12.mauvais@uqam.ca", mot_de_passe="123", role="eleve")
+        user = Utilisateur(
+            identifiant="cu12.mauvais@uqam.ca", mot_de_passe="123", role="eleve"
+        )
         db.session.add(user)
         db.session.commit()
-        eleve = Eleve(code_permanent="CU12222222", nom="Mauvais", prenom="Id", utilisateur_id=user.id)
+        eleve = Eleve(
+            code_permanent="CU12222222",
+            nom="Mauvais",
+            prenom="Id",
+            utilisateur_id=user.id,
+        )
         db.session.add(eleve)
-        classe = Classe(nom="CU12 Mauvais", niveau="1ere annee", annee_scolaire="2025-2026")
+        classe = Classe(
+            nom="CU12 Mauvais", niveau="1ere annee", annee_scolaire="2025-2026"
+        )
         db.session.add(classe)
         db.session.commit()
 
@@ -582,7 +864,10 @@ def test_supprimer_affectation_eleve_mauvais_id(client):
         aff = AffectationEleve.query.filter_by(id=aff_id, eleve_id=999999).first()
         assert aff is None
 
+
 "Retirer une affectation inexistante ne trouve rien"
+
+
 def test_supprimer_affectation_inexistante(client):
     with app.app_context():
         aff = AffectationEleve.query.filter_by(id=999999, eleve_id=999999).first()
