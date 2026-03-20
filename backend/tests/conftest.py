@@ -2,6 +2,7 @@
 Configuration pytest pour les tests d'intégration backend.
 Utilise SQLite en mémoire (pas la base PostgreSQL de dev).
 """
+
 import os
 import pytest
 
@@ -10,7 +11,7 @@ os.environ["TESTING"] = "1"
 
 from app import app
 from database import db
-from models import Utilisateur, Parent, Eleve, ParentEleve
+from models import Utilisateur, Parent, Eleve, ParentEleve, Enseignant, Classe
 
 
 @pytest.fixture(scope="function")
@@ -35,7 +36,12 @@ def utilisateur_admin(client):
         )
         db.session.add(u)
         db.session.commit()
-        return {"id": u.id, "identifiant": u.identifiant, "mot_de_passe": "admin123", "role": u.role}
+        return {
+            "id": u.id,
+            "identifiant": u.identifiant,
+            "mot_de_passe": "admin123",
+            "role": u.role,
+        }
 
 
 @pytest.fixture
@@ -91,3 +97,117 @@ def parent_et_eleve(client):
         db.session.add(eleve)
         db.session.commit()
         return {"parent_id": parent.id, "eleve_id": eleve.id}
+
+
+@pytest.fixture
+def eleve_et_classe(client):
+    """Crée un élève et une classe pour les tests CU-10 (affectation élève-classe)."""
+    with app.app_context():
+        # Créer un utilisateur élève
+        u_eleve = Utilisateur(
+            identifiant="eleve.affectation@test.ca",
+            mot_de_passe="123",
+            role="eleve",
+            premiere_connexion=False,
+        )
+        db.session.add(u_eleve)
+        db.session.flush()
+
+        # Créer l'élève
+        eleve = Eleve(
+            code_permanent="AFFELV001",
+            nom="Eleve",
+            prenom="Affectation",
+            utilisateur_id=u_eleve.id,
+        )
+        db.session.add(eleve)
+
+        # Créer une classe
+        classe = Classe(
+            nom="Classe Test CU10", niveau="1ere annee", annee_scolaire="2025-2026"
+        )
+        db.session.add(classe)
+        db.session.commit()
+
+        return {
+            "eleve_id": eleve.id,
+            "classe_id": classe.id,
+            "user_eleve_id": u_eleve.id,
+        }
+
+
+@pytest.fixture
+def enseignant_et_classe(client):
+    """Crée un enseignant et une classe pour les tests CU-11 (affectation enseignant-classe)."""
+    with app.app_context():
+        # Créer un utilisateur enseignant
+        u_enseignant = Utilisateur(
+            identifiant="enseignant.affectation@test.ca",
+            mot_de_passe="123",
+            role="enseignant",
+            premiere_connexion=False,
+        )
+        db.session.add(u_enseignant)
+        db.session.flush()
+
+        # Créer l'enseignant
+        enseignant = Enseignant(
+            courriel="enseignant.affectation@test.ca",
+            nom="Enseignant",
+            prenom="Affectation",
+            utilisateur_id=u_enseignant.id,
+        )
+        db.session.add(enseignant)
+
+        # Créer une classe
+        classe = Classe(
+            nom="Classe Test CU11", niveau="2e annee", annee_scolaire="2025-2026"
+        )
+        db.session.add(classe)
+        db.session.commit()
+
+        return {
+            "enseignant_id": enseignant.id,
+            "classe_id": classe.id,
+            "user_enseignant_id": u_enseignant.id,
+        }
+
+
+@pytest.fixture
+def affectation_eleve_existante(client, eleve_et_classe):
+    """Crée une affectation élève-classe existante pour les tests."""
+    with app.app_context():
+        from models import AffectationEleve
+
+        affectation = AffectationEleve(
+            eleve_id=eleve_et_classe["eleve_id"], classe_id=eleve_et_classe["classe_id"]
+        )
+        db.session.add(affectation)
+        db.session.commit()
+
+        return {
+            "affectation_id": affectation.id,
+            "eleve_id": eleve_et_classe["eleve_id"],
+            "classe_id": eleve_et_classe["classe_id"],
+        }
+
+
+@pytest.fixture
+def affectation_enseignant_existante(client, enseignant_et_classe):
+    """Crée une affectation enseignant-classe existante pour les tests."""
+    with app.app_context():
+        from models import AffectationEnseignant
+
+        affectation = AffectationEnseignant(
+            enseignant_id=enseignant_et_classe["enseignant_id"],
+            classe_id=enseignant_et_classe["classe_id"],
+            matiere="Mathématiques",  # Valeur par défaut
+        )
+        db.session.add(affectation)
+        db.session.commit()
+
+        return {
+            "affectation_id": affectation.id,
+            "enseignant_id": enseignant_et_classe["enseignant_id"],
+            "classe_id": enseignant_et_classe["classe_id"],
+        }
