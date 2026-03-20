@@ -1,19 +1,36 @@
 from flask import Blueprint, jsonify, request
 from database import db
-from models import Utilisateur, Eleve, Enseignant, Parent, ParentEleve, Classe, AffectationEnseignant, AffectationEleve
+from models import (
+    Utilisateur,
+    Eleve,
+    Enseignant,
+    Parent,
+    ParentEleve,
+    Classe,
+    AffectationEnseignant,
+    AffectationEleve,
+)
 
 api = Blueprint("api", __name__)
+
 
 @api.route("/", methods=["GET"])
 def home():
     return "Backend Flask fonctionne"
+
 
 @api.route("/api/users", methods=["GET"])
 def get_users():
     utilisateurs = Utilisateur.query.all()
     result = []
     for u in utilisateurs:
-        data = {"id": u.id, "identifiant": u.identifiant, "role": u.role, "nom": None, "prenom": None}
+        data = {
+            "id": u.id,
+            "identifiant": u.identifiant,
+            "role": u.role,
+            "nom": None,
+            "prenom": None,
+        }
         if u.role == "eleve":
             eleve = Eleve.query.filter_by(utilisateur_id=u.id).first()
             if eleve:
@@ -39,11 +56,13 @@ def get_eleves():
     result = []
     for u in utilisateurs:
         eleve = Eleve.query.filter_by(utilisateur_id=u.id).first()
-        result.append({
-            "id": eleve.id if eleve else u.id,
-            "nom": eleve.nom if eleve else None,
-            "prenom": eleve.prenom if eleve else None,
-        })
+        result.append(
+            {
+                "id": eleve.id if eleve else u.id,
+                "nom": eleve.nom if eleve else None,
+                "prenom": eleve.prenom if eleve else None,
+            }
+        )
     return jsonify(result)
 
 
@@ -53,11 +72,13 @@ def get_enseignants():
     result = []
     for u in utilisateurs:
         enseignant = Enseignant.query.filter_by(utilisateur_id=u.id).first()
-        result.append({
-            "id": enseignant.id if enseignant else u.id,
-            "nom": enseignant.nom if enseignant else None,
-            "prenom": enseignant.prenom if enseignant else None,
-        })
+        result.append(
+            {
+                "id": enseignant.id if enseignant else u.id,
+                "nom": enseignant.nom if enseignant else None,
+                "prenom": enseignant.prenom if enseignant else None,
+            }
+        )
     return jsonify(result)
 
 
@@ -69,36 +90,41 @@ def login():
     data = request.json
 
     # Vérifier que les champs sont présents
-    if not data.get('identifiant') or not data.get('mot_de_passe'):
+    if not data.get("identifiant") or not data.get("mot_de_passe"):
         return jsonify({"erreur": "Identifiant et mot de passe requis"}), 400
 
     # Chercher l'utilisateur dans la BD
-    user = Utilisateur.query.filter_by(identifiant=data['identifiant']).first()
+    user = Utilisateur.query.filter_by(identifiant=data["identifiant"]).first()
 
     # Vérifier si l'utilisateur existe
     if not user:
         return jsonify({"erreur": "Identifiant ou mot de passe incorrect"}), 401
 
     # Vérifier le mot de passe
-    if user.mot_de_passe != data['mot_de_passe']:
+    if user.mot_de_passe != data["mot_de_passe"]:
         return jsonify({"erreur": "Identifiant ou mot de passe incorrect"}), 401
 
     # Vérifier si c'est la première connexion
     if user.premiere_connexion:
-        return jsonify({
-            "message": "Première connexion - changement de mot de passe requis",
-            "premiere_connexion": True,
-            "user_id": user.id,
-            "role": user.role
-        }), 200
+        return jsonify(
+            {
+                "message": "Première connexion - changement de mot de passe requis",
+                "premiere_connexion": True,
+                "user_id": user.id,
+                "role": user.role,
+            }
+        ), 200
 
     # Connexion réussie
-    return jsonify({
-        "message": "Connexion réussie",
-        "premiere_connexion": False,
-        "user_id": user.id,
-        "role": user.role
-    }), 200
+    return jsonify(
+        {
+            "message": "Connexion réussie",
+            "premiere_connexion": False,
+            "user_id": user.id,
+            "role": user.role,
+        }
+    ), 200
+
 
 # ============================================
 # CU-01 (suite) : Changer mot de passe (première connexion)
@@ -108,21 +134,23 @@ def changer_mot_de_passe(user_id):
     data = request.json
 
     # Vérifier que le nouveau mot de passe est présent
-    if not data.get('nouveau_mot_de_passe'):
+    if not data.get("nouveau_mot_de_passe"):
         return jsonify({"erreur": "Nouveau mot de passe requis"}), 400
 
     # Chercher l'utilisateur
-    user = Utilisateur.query.get(user_id)
+    # user = Utilisateur.query.get(user_id)
+    user = db.session.get(Utilisateur, user_id)
 
     if not user:
         return jsonify({"erreur": "Utilisateur non trouvé"}), 404
 
     # Mettre à jour le mot de passe
-    user.mot_de_passe = data['nouveau_mot_de_passe']
+    user.mot_de_passe = data["nouveau_mot_de_passe"]
     user.premiere_connexion = False
     db.session.commit()
 
     return jsonify({"message": "Mot de passe modifié avec succès"}), 200
+
 
 # ============================================
 # CU-02 : Se déconnecter
@@ -130,6 +158,7 @@ def changer_mot_de_passe(user_id):
 @api.route("/api/logout", methods=["POST"])
 def logout():
     return jsonify({"message": "Déconnexion réussie"}), 200
+
 
 # ============================================
 # CU-03 : Créer un compte utilisateur
@@ -139,16 +168,18 @@ def creer_utilisateur():
     data = request.json
 
     # Vérifier les champs obligatoires
-    if not data.get('identifiant') or not data.get('role'):
+    if not data.get("identifiant") or not data.get("role"):
         return jsonify({"erreur": "Identifiant et rôle requis"}), 400
 
     # Vérifier que le rôle est valide
-    roles_valides = ['admin', 'enseignant', 'eleve', 'parent']
-    if data['role'] not in roles_valides:
-        return jsonify({"erreur": f"Rôle invalide. Choisir parmi: {roles_valides}"}), 400
+    roles_valides = ["admin", "enseignant", "eleve", "parent"]
+    if data["role"] not in roles_valides:
+        return jsonify(
+            {"erreur": f"Rôle invalide. Choisir parmi: {roles_valides}"}
+        ), 400
 
     # Vérifier si l'identifiant existe déjà
-    user_existant = Utilisateur.query.filter_by(identifiant=data['identifiant']).first()
+    user_existant = Utilisateur.query.filter_by(identifiant=data["identifiant"]).first()
     if user_existant:
         return jsonify({"erreur": "Cet identifiant existe déjà"}), 409
 
@@ -157,54 +188,57 @@ def creer_utilisateur():
 
     # Créer l'utilisateur
     nouveau_user = Utilisateur(
-        identifiant=data['identifiant'],
+        identifiant=data["identifiant"],
         mot_de_passe=mot_de_passe_temp,
-        role=data['role'],
-        premiere_connexion=True
+        role=data["role"],
+        premiere_connexion=True,
     )
     db.session.add(nouveau_user)
     db.session.flush()
 
-    if data['role'] == 'eleve':
-        if not data.get('nom') or not data.get('prenom'):
+    if data["role"] == "eleve":
+        if not data.get("nom") or not data.get("prenom"):
             return jsonify({"erreur": "Nom et prénom requis pour un élève"}), 400
         eleve = Eleve(
-            code_permanent=data['identifiant'],
-            nom=data['nom'],
-            prenom=data['prenom'],
-            utilisateur_id=nouveau_user.id
+            code_permanent=data["identifiant"],
+            nom=data["nom"],
+            prenom=data["prenom"],
+            utilisateur_id=nouveau_user.id,
         )
         db.session.add(eleve)
 
-    elif data['role'] == 'parent':
-        if not data.get('nom') or not data.get('prenom'):
+    elif data["role"] == "parent":
+        if not data.get("nom") or not data.get("prenom"):
             return jsonify({"erreur": "Nom et prénom requis pour un parent"}), 400
         parent = Parent(
-            courriel=data['identifiant'],
-            nom=data['nom'],
-            prenom=data['prenom'],
-            utilisateur_id=nouveau_user.id
+            courriel=data["identifiant"],
+            nom=data["nom"],
+            prenom=data["prenom"],
+            utilisateur_id=nouveau_user.id,
         )
         db.session.add(parent)
 
-    elif data['role'] == 'enseignant':
-        if not data.get('nom') or not data.get('prenom'):
+    elif data["role"] == "enseignant":
+        if not data.get("nom") or not data.get("prenom"):
             return jsonify({"erreur": "Nom et prénom requis pour un enseignant"}), 400
         enseignant = Enseignant(
-            courriel=data['identifiant'],
-            nom=data['nom'],
-            prenom=data['prenom'],
-            utilisateur_id=nouveau_user.id
+            courriel=data["identifiant"],
+            nom=data["nom"],
+            prenom=data["prenom"],
+            utilisateur_id=nouveau_user.id,
         )
         db.session.add(enseignant)
 
     db.session.commit()
 
-    return jsonify({
-        "message": "Utilisateur créé avec succès",
-        "user_id": nouveau_user.id,
-        "mot_de_passe_temporaire": mot_de_passe_temp
-    }), 201
+    return jsonify(
+        {
+            "message": "Utilisateur créé avec succès",
+            "user_id": nouveau_user.id,
+            "mot_de_passe_temporaire": mot_de_passe_temp,
+        }
+    ), 201
+
 
 # ============================================
 # CU-04 : Modifier un compte utilisateur
@@ -214,20 +248,22 @@ def modifier_utilisateur(user_id):
     data = request.json
 
     # Chercher l'utilisateur
-    user = Utilisateur.query.get(user_id)
+    # user = Utilisateur.query.get(user_id)
+    user = db.session.get(Utilisateur, user_id)
 
     if not user:
         return jsonify({"erreur": "Utilisateur non trouvé"}), 404
 
     # Modifier les champs si fournis
-    if data.get('identifiant'):
-        user.identifiant = data['identifiant']
-    if data.get('role'):
-        user.role = data['role']
+    if data.get("identifiant"):
+        user.identifiant = data["identifiant"]
+    if data.get("role"):
+        user.role = data["role"]
 
     db.session.commit()
 
     return jsonify({"message": "Utilisateur modifié avec succès"}), 200
+
 
 # ============================================
 # CU-05 : Supprimer un compte utilisateur
@@ -235,7 +271,8 @@ def modifier_utilisateur(user_id):
 @api.route("/api/users/<int:user_id>", methods=["DELETE"])
 def supprimer_utilisateur(user_id):
     # Chercher l'utilisateur
-    user = Utilisateur.query.get(user_id)
+    # user = Utilisateur.query.get(user_id)
+    user = db.session.get(Utilisateur, user_id)
 
     if not user:
         return jsonify({"erreur": "Utilisateur non trouvé"}), 404
@@ -263,6 +300,7 @@ def supprimer_utilisateur(user_id):
 
     return jsonify({"message": "Utilisateur supprimé avec succès"}), 200
 
+
 # ============================================
 # CU-06 : Obtenir les élèves liés à un parent
 # ============================================
@@ -281,6 +319,7 @@ def get_eleves_parent(parent_id):
 
     return jsonify(eleves), 200
 
+
 # ============================================
 # CU-06 : Lier un compte parent à un ou plusieurs élèves
 # ============================================
@@ -288,7 +327,7 @@ def get_eleves_parent(parent_id):
 def lier_parent_eleve(parent_id):
     data = request.json
 
-    if not data.get('eleve_id'):
+    if not data.get("eleve_id"):
         return jsonify({"erreur": "eleve_id requis"}), 400
 
     from models import Parent, Eleve, ParentEleve
@@ -297,7 +336,7 @@ def lier_parent_eleve(parent_id):
     if not parent:
         return jsonify({"erreur": "Parent non trouvé"}), 404
 
-    eleve = Eleve.query.filter_by(utilisateur_id=data['eleve_id']).first()
+    eleve = Eleve.query.filter_by(utilisateur_id=data["eleve_id"]).first()
     if not eleve:
         return jsonify({"erreur": "Élève non trouvé"}), 404
 
@@ -313,6 +352,7 @@ def lier_parent_eleve(parent_id):
 
     return jsonify({"message": "Parent lié à l'élève avec succès"}), 201
 
+
 # ============================================
 # CU-07 : Créer une classe
 # ============================================
@@ -321,43 +361,45 @@ def get_classes():
     classes = Classe.query.all()
     result = []
     for c in classes:
-        result.append({
-            "id": c.id,
-            "nom": c.nom,
-            "niveau": c.niveau,
-            "annee_scolaire": c.annee_scolaire
-        })
+        result.append(
+            {
+                "id": c.id,
+                "nom": c.nom,
+                "niveau": c.niveau,
+                "annee_scolaire": c.annee_scolaire,
+            }
+        )
     return jsonify(result), 200
+
 
 @api.route("/api/classes", methods=["POST"])
 def creer_classe():
     data = request.json
 
     # Vérifier les champs obligatoires
-    if not data.get('nom') or not data.get('niveau') or not data.get('annee_scolaire'):
+    if not data.get("nom") or not data.get("niveau") or not data.get("annee_scolaire"):
         return jsonify({"erreur": "Nom, niveau et année scolaire requis"}), 400
 
     # Vérifier si la classe existe déjà
     classe_existante = Classe.query.filter_by(
-        nom=data['nom'],
-        annee_scolaire=data['annee_scolaire']
+        nom=data["nom"], annee_scolaire=data["annee_scolaire"]
     ).first()
     if classe_existante:
-        return jsonify({"erreur": "Cette classe existe déjà pour cette année scolaire"}), 409
+        return jsonify(
+            {"erreur": "Cette classe existe déjà pour cette année scolaire"}
+        ), 409
 
     # Créer la classe
     nouvelle_classe = Classe(
-        nom=data['nom'],
-        niveau=data['niveau'],
-        annee_scolaire=data['annee_scolaire']
+        nom=data["nom"], niveau=data["niveau"], annee_scolaire=data["annee_scolaire"]
     )
     db.session.add(nouvelle_classe)
     db.session.commit()
 
-    return jsonify({
-        "message": "Classe créée avec succès",
-        "classe_id": nouvelle_classe.id
-    }), 201
+    return jsonify(
+        {"message": "Classe créée avec succès", "classe_id": nouvelle_classe.id}
+    ), 201
+
 
 # ============================================
 # CU-08 : Modifier une classe
@@ -373,17 +415,18 @@ def modifier_classe(classe_id):
         return jsonify({"erreur": "Classe non trouvée"}), 404
 
     # Modifier les champs si fournis
-    if data.get('nom'):
-        classe.nom = data['nom']
-    if data.get('niveau'):
-        classe.niveau = data['niveau']
-    if data.get('annee_scolaire'):
-        classe.annee_scolaire = data['annee_scolaire']
+    if data.get("nom"):
+        classe.nom = data["nom"]
+    if data.get("niveau"):
+        classe.niveau = data["niveau"]
+    if data.get("annee_scolaire"):
+        classe.annee_scolaire = data["annee_scolaire"]
 
     db.session.commit()
 
     return jsonify({"message": "Classe modifiée avec succès"}), 200
-    
+
+
 # ============================================
 # CU-09 : Supprimer une classe
 # ============================================
@@ -395,13 +438,14 @@ def supprimer_classe(classe_id):
     if not classe:
         return jsonify({"erreur": "Classe non trouvée"}), 404
 
-    #supprimer les affectations liées à la classe
+    # supprimer les affectations liées à la classe
     AffectationEleve.query.filter_by(classe_id=classe_id).delete()
     AffectationEnseignant.query.filter_by(classe_id=classe_id).delete()
 
     db.session.delete(classe)
     db.session.commit()
     return jsonify({"message": "Classe supprimée avec succès"}), 200
+
 
 # ============================================
 # CU-10 : Affecter un élève à une classe
@@ -410,36 +454,37 @@ def supprimer_classe(classe_id):
 def affecter_eleve_classe():
     data = request.json
 
-    if not data.get('eleve_id') or not data.get('classe_id'):
+    if not data.get("eleve_id") or not data.get("classe_id"):
         return jsonify({"erreur": "eleve_id et classe_id requis"}), 400
 
-    eleve = Eleve.query.get(data['eleve_id'])
+    # eleve = Eleve.query.get(data['eleve_id'])
+    eleve = db.session.get(Eleve, data["eleve_id"])
     if not eleve:
         return jsonify({"erreur": "Élève non trouvé"}), 404
 
-    classe = Classe.query.get(data['classe_id'])
+    # classe = Classe.query.get(data['classe_id'])
+    classe = db.session.get(Classe, data["classe_id"])
     if not classe:
         return jsonify({"erreur": "Classe non trouvée"}), 404
 
     affectation_existante = AffectationEleve.query.filter_by(
-        eleve_id=eleve.id,
-        classe_id=classe.id
+        eleve_id=eleve.id, classe_id=classe.id
     ).first()
-    
+
     if affectation_existante:
         return jsonify({"erreur": "Cet élève est déjà affecté à cette classe"}), 409
 
-    nouvelle_affectation = AffectationEleve(
-        eleve_id=eleve.id,
-        classe_id=classe.id
-    )
+    nouvelle_affectation = AffectationEleve(eleve_id=eleve.id, classe_id=classe.id)
     db.session.add(nouvelle_affectation)
     db.session.commit()
 
-    return jsonify({
-        "message": "Élève affecté à la classe avec succès",
-        "affectation_id": nouvelle_affectation.id
-    }), 201
+    return jsonify(
+        {
+            "message": "Élève affecté à la classe avec succès",
+            "affectation_id": nouvelle_affectation.id,
+        }
+    ), 201
+
 
 # ============================================
 # CU-11 : Affecter un enseignant à une classe
@@ -448,56 +493,77 @@ def affecter_eleve_classe():
 def affecter_enseignant_classe():
     data = request.json
 
-    if not data.get('enseignant_id') or not data.get('classe_id'):
-        return jsonify({"erreur": "enseignant_id et classe_id requis"}), 400
+    if (
+        not data.get("enseignant_id")
+        or not data.get("classe_id")
+        or not data.get("matiere")
+    ):
+        return jsonify({"erreur": "enseignant_id, classe_id et matiere requis"}), 400
 
-    enseignant = Enseignant.query.get(data['enseignant_id'])
+    # enseignant = Enseignant.query.get(data['enseignant_id'])
+    enseignant = db.session.get(Enseignant, data["enseignant_id"])
     if not enseignant:
         return jsonify({"erreur": "Enseignant non trouvé"}), 404
 
-    classe = Classe.query.get(data['classe_id'])
+    # classe = Classe.query.get(data['classe_id'])
+    classe = db.session.get(Classe, data["classe_id"])
     if not classe:
         return jsonify({"erreur": "Classe non trouvée"}), 404
 
     affectation_existante = AffectationEnseignant.query.filter_by(
-        enseignant_id=enseignant.id,
-        classe_id=classe.id
+        enseignant_id=enseignant.id, classe_id=classe.id
     ).first()
-    
+
     if affectation_existante:
-        return jsonify({"erreur": "Cet enseignant est déjà affecté à cette classe"}), 409
+        return jsonify(
+            {"erreur": "Cet enseignant est déjà affecté à cette classe"}
+        ), 409
 
     nouvelle_affectation = AffectationEnseignant(
-        enseignant_id=enseignant.id,
-        classe_id=classe.id
+        enseignant_id=enseignant.id, classe_id=classe.id, matiere=data["matiere"]
     )
     db.session.add(nouvelle_affectation)
     db.session.commit()
 
-    return jsonify({
-        "message": "Enseignant affecté à la classe avec succès",
-        "affectation_id": nouvelle_affectation.id
-    }), 201
+    return jsonify(
+        {
+            "message": "Enseignant affecté à la classe avec succès",
+            "affectation_id": nouvelle_affectation.id,
+        }
+    ), 201
+
 
 # ============================================
 # CU-12 : Retirer une affectation
 # ============================================
-@api.route("/api/eleves/<int:eleve_id>/affectations/<int:affectation_id>", methods=["DELETE"])
-def supprimer_affectationEleve(eleve_id, affectationEleve_id):
-    #Chercher l'affectation
-    affectation = AffectationEleve.query.get(id=affectationEleve_id, eleve_id=eleve_id)
+@api.route(
+    "/api/eleves/<int:eleve_id>/affectations/<int:affectation_id>", methods=["DELETE"]
+)
+def supprimer_affectation_eleve(eleve_id, affectation_id):
+    affectation = AffectationEleve.query.filter_by(
+        id=affectation_id, eleve_id=eleve_id
+    ).first()
+
     if not affectation:
         return jsonify({"erreur": "Affectation non trouvée"}), 404
     db.session.delete(affectation)
     db.session.commit()
     return jsonify({"message": "Affectation de l'élève supprimée avec succès"}), 200
 
-@api.route("/api/enseignants/<int:enseignant_id>/affectations/<int:affectation_id>", methods=["DELETE"])
-def supprimer_affectationEnseignat(enseignant_id, affectationEnseignant_id):
-    #Chercher l'affectation
-    affectation = AffectationEnseignant.query.get(id=affectationEnseignant_id, enseignant_id=enseignant_id)
+
+@api.route(
+    "/api/enseignants/<int:enseignant_id>/affectations/<int:affectation_id>",
+    methods=["DELETE"],
+)
+def supprimer_affectation_enseignant(enseignant_id, affectation_id):
+    affectation = AffectationEnseignant.query.filter_by(
+        id=affectation_id, enseignant_id=enseignant_id
+    ).first()
+
     if not affectation:
         return jsonify({"erreur": "Affectation non trouvée"}), 404
     db.session.delete(affectation)
     db.session.commit()
-    return jsonify({"message": "Affectation de l'enseignant supprimée avec succès"}), 200
+    return jsonify(
+        {"message": "Affectation de l'enseignant supprimée avec succès"}
+    ), 200
