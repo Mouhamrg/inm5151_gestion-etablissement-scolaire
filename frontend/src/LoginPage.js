@@ -9,8 +9,10 @@ function LoginPage({ onLoginSuccess }) {
   const [erreurMotDePasse, setErreurMotDePasse] = useState("");
   const [chargement, setChargement] = useState(false);
 
-  const validerEmail = (email) => {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const validerIdentifiant = (val) => {
+    const estEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+    const estCodePermanent = /^[A-Za-z]{4}\d{8}$/.test(val);
+    return estEmail || estCodePermanent;
   };
 
   const handleSubmit = async (e) => {
@@ -24,8 +26,8 @@ function LoginPage({ onLoginSuccess }) {
       return;
     }
 
-    if (!validerEmail(identifiant)) {
-      setErreurIdentifiant("Veuillez entrer une adresse courriel valide.");
+    if (!validerIdentifiant(identifiant)) {
+      setErreurIdentifiant("Veuillez entrer une adresse courriel ou un code permanent valide (ex: ABCD12345678).");
       return;
     }
 
@@ -69,13 +71,13 @@ function LoginPage({ onLoginSuccess }) {
 
         <form onSubmit={handleSubmit} className="login-form">
           <div className="form-group">
-            <label htmlFor="identifiant">Adresse courriel</label>
+            <label htmlFor="identifiant">Adresse courriel ou code permanent</label>
             <input
               id="identifiant"
               type="text"
               value={identifiant}
               onChange={(e) => { setIdentifiant(e.target.value); setErreurIdentifiant(""); }}
-              placeholder="exemple@domaine.com"
+              placeholder="exemple@domaine.com ou ABCD12345678"
               autoFocus
             />
             {erreurIdentifiant && <span className="erreur-champ">{erreurIdentifiant}</span>}
