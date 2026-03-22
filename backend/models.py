@@ -1,4 +1,5 @@
 from database import db
+from sqlalchemy import UniqueConstraint
 
 # ============================================
 # MODÈLES DE LA BASE DE DONNÉES - PROJET AGES
@@ -44,6 +45,7 @@ class Parent(db.Model):
 # Table Classe (CU-07, CU-08, CU-09)
 class Classe(db.Model):
     __tablename__ = 'classe'
+    __table_args__ = (UniqueConstraint('nom', 'niveau', 'annee_scolaire'),)
     id = db.Column(db.Integer, primary_key=True)
     nom = db.Column(db.String(100), nullable=False)
     niveau = db.Column(db.String(50), nullable=False)  # ex: "6e année primaire"
@@ -52,6 +54,7 @@ class Classe(db.Model):
 # Table Affectation Eleve-Classe (CU-10, CU-12)
 class AffectationEleve(db.Model):
     __tablename__ = 'affectation_eleve'
+    __table_args__ = (UniqueConstraint('eleve_id', 'classe_id'),)
     id = db.Column(db.Integer, primary_key=True)
     eleve_id = db.Column(db.Integer, db.ForeignKey('eleve.id'), nullable=False)
     classe_id = db.Column(db.Integer, db.ForeignKey('classe.id'), nullable=False)
@@ -59,6 +62,7 @@ class AffectationEleve(db.Model):
 # Table Affectation Enseignant-Classe (CU-11, CU-12)
 class AffectationEnseignant(db.Model):
     __tablename__ = 'affectation_enseignant'
+    __table_args__ = (UniqueConstraint('enseignant_id', 'classe_id', 'matiere'),)
     id = db.Column(db.Integer, primary_key=True)
     enseignant_id = db.Column(db.Integer, db.ForeignKey('enseignant.id'), nullable=False)
     classe_id = db.Column(db.Integer, db.ForeignKey('classe.id'), nullable=False)
@@ -67,6 +71,7 @@ class AffectationEnseignant(db.Model):
 # Table Parent-Eleve (CU-06 : un parent peut avoir plusieurs enfants)
 class ParentEleve(db.Model):
     __tablename__ = 'parent_eleve'
+    __table_args__ = (UniqueConstraint('parent_id', 'eleve_id'),)
     id = db.Column(db.Integer, primary_key=True)
     parent_id = db.Column(db.Integer, db.ForeignKey('parent.id'), nullable=False)
     eleve_id = db.Column(db.Integer, db.ForeignKey('eleve.id'), nullable=False)
@@ -74,6 +79,7 @@ class ParentEleve(db.Model):
 # Table Résultat Scolaire (CU-13, CU-14, CU-15, CU-16)
 class ResultatScolaire(db.Model):
     __tablename__ = 'resultat_scolaire'
+    __table_args__ = (UniqueConstraint('eleve_id', 'classe_id'),)
     id = db.Column(db.Integer, primary_key=True)
     eleve_id = db.Column(db.Integer, db.ForeignKey('eleve.id'), nullable=False)
     classe_id = db.Column(db.Integer, db.ForeignKey('classe.id'), nullable=False)
