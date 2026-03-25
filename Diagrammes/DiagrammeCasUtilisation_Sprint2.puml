@@ -1,0 +1,33 @@
+@startuml
+
+left to right direction
+
+:Administrateur: as a1
+
+
+rectangle AGES{
+    (Créer une classe) as (UC1)
+
+    (Modifier une classe) as (UC2)
+    (supprimer une classe) as (UC3)
+    (Affecter un élève à une classe) as (UC4)
+    (Affecter un enseignant à une classe) as (UC5)
+    (Retirer une affectation) as (UC6)
+    (Gérer les affectations) as (UC7)
+    (Gérer les classes) as (UC8)
+
+}
+
+
+
+
+a1 --> UC7
+a1 --> UC8
+
+UC7 <.. UC6 : <<extend>>
+UC7 <.. UC5 : <<extend>>
+UC7 <.. (UC4) : <<extend>>
+UC8 <.. UC3 : <<extend>>
+UC8 <.. UC1 : <<extend>>
+UC8 <.. UC2 : <<extend>>
+@enduml
