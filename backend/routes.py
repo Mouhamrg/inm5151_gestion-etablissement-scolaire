@@ -9,6 +9,7 @@ from models import (
     Classe,
     AffectationEnseignant,
     AffectationEleve,
+    ResultatScolaire,
 )
 
 api = Blueprint("api", __name__)
@@ -567,3 +568,45 @@ def supprimer_affectation_enseignant(enseignant_id, affectation_id):
     return jsonify(
         {"message": "Affectation de l'enseignant supprimée avec succès"}
     ), 200
+
+# ============================================
+# CU-13 : Saisir les résultats scolaires
+# ============================================
+@api.route("/api/resultats", methods=["POST"])
+def creer_resultat():
+    data = request.json
+
+    # Vérifier les champs obligatoires
+    if not data.get("eleve_id") or not data.get("classe_id") or data.get("note_finale") is None:
+        return jsonify({"erreur": "eleve_id, classe_id et note_finale requis"}), 400
+
+    # Vérifier que l'élève existe
+    eleve = db.session.get(Eleve, data["eleve_id"])
+    if not eleve:
+        return jsonify({"erreur": "Élève non trouvé"}), 404
+
+    # Vérifier que la classe existe
+    classe = db.session.get(Classe, data["classe_id"])
+    if not classe:
+        return jsonify({"erreur": "Classe non trouvée"}), 404
+
+    # Vérifier qu'il n'y a pas de doublon
+    resultat_existant = ResultatScolaire.query.filter_by(
+        eleve_id=data["eleve_id"], classe_id=data["classe_id"]
+    ).first()
+    if resultat_existant:
+        return jsonify({"erreur": "Un résultat existe déjà pour cet élève dans cette classe"}), 409
+
+    # Créer le résultat scolaire
+    nouveau_resultat = ResultatScolaire(
+        eleve_id=data["eleve_id"],
+        classe_id=data["classe_id"],
+        note_finale=data["note_finale"]
+    )
+    db.session.add(nouveau_resultat)
+    db.session.commit()
+
+    return jsonify({
+        "message": "Résultat scolaire créé avec succès",
+        "resultat_id": nouveau_resultat.id
+    }), 201
