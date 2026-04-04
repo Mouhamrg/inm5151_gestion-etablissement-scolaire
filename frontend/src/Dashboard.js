@@ -6,8 +6,9 @@ import CreerClasse from "./CreerClasse";
 import GererClasse from "./GererClasse";
 import logo from "./logoblanc.png";
 import GererAffectation from "./GererAffectation";
+import ModifierResultats from "./ModifierResultats";
 
-const MENU = [
+const MENU_ADMIN = [
   {
     groupe: "Utilisateurs",
     icone: "👤",
@@ -32,12 +33,31 @@ const MENU = [
       { id: "lier-parent", label: "Lier parent-élève" },
     ],
   },
+  {
+    groupe: "Résultats",
+    icone: "📊",
+    items: [
+      { id: "modifier-resultats", label: "Modifier les résultats" },
+    ],
+  },
+];
+
+const MENU_ENSEIGNANT = [
+  {
+    groupe: "Résultats",
+    icone: "📊",
+    items: [
+      { id: "modifier-resultats", label: "Modifier les résultats" },
+    ],
+  },
 ];
 
 function Dashboard({ utilisateur, onDeconnexion }) {
   const [rafraichir, setRafraichir] = useState(0);
   const [sectionActive, setSectionActive] = useState(null);
-  const [groupeOuvert, setGroupeOuvert] = useState("Utilisateurs");
+  const [groupeOuvert, setGroupeOuvert] = useState(
+    utilisateur.role === "enseignant" ? "Résultats" : "Utilisateurs"
+  );
 
   const rolesLabels = {
     admin: "Administrateur",
@@ -71,6 +91,8 @@ function Dashboard({ utilisateur, onDeconnexion }) {
         return <GererAffectation />;
       case "lier-parent":
         return <LierParentEleve rafraichir={rafraichir} />;
+      case "modifier-resultats":
+        return <ModifierResultats utilisateur={utilisateur} />;
       default:
         return (
           <div className="dashboard-accueil">
@@ -80,6 +102,9 @@ function Dashboard({ utilisateur, onDeconnexion }) {
         );
     }
   };
+
+  const menu = utilisateur.role === "enseignant" ? MENU_ENSEIGNANT : MENU_ADMIN;
+  const afficherSidebar = utilisateur.role === "admin" || utilisateur.role === "enseignant";
 
   return (
     <div className="dashboard-container">
@@ -99,9 +124,9 @@ function Dashboard({ utilisateur, onDeconnexion }) {
       </header>
 
       <div className="dashboard-body">
-        {utilisateur.role === "admin" && (
+        {afficherSidebar && (
           <aside className="sidebar">
-            {MENU.map(({ groupe, icone, items }) => (
+            {menu.map(({ groupe, icone, items }) => (
               <div key={groupe} className="sidebar-groupe">
                 <button
                   className={`sidebar-groupe-titre ${groupeOuvert === groupe ? "ouvert" : ""}`}
