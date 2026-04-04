@@ -7,6 +7,7 @@ import GererClasse from "./GererClasse";
 import logo from "./logoblanc.png";
 import GererAffectation from "./GererAffectation";
 import ModifierResultats from "./ModifierResultats";
+import ConsulterResultats from "./ConsulterResultats";
 
 const MENU_ADMIN = [
   {
@@ -52,11 +53,39 @@ const MENU_ENSEIGNANT = [
   },
 ];
 
+const MENU_ELEVE = [
+  {
+    groupe: "Résultats",
+    icone: "📊",
+    items: [
+      { id: "consulter-resultats", label: "Mes résultats" }
+    ],
+  },
+];
+
+const getMenu = (role) => {
+  switch (role) {
+    case "admin":       return MENU_ADMIN;
+    case "enseignant":  return MENU_ENSEIGNANT;
+    case "eleve":       return MENU_ELEVE;
+    default:            return [];
+  }
+};
+
+const getGroupeDefaut = (role) => {
+  switch (role) {
+    case "admin":       return "Utilisateurs";
+    case "enseignant":  return "Résultats";
+    case "eleve":       return "Résultats";
+    default :           return null; 
+  }
+}
+
 function Dashboard({ utilisateur, onDeconnexion }) {
   const [rafraichir, setRafraichir] = useState(0);
   const [sectionActive, setSectionActive] = useState(null);
   const [groupeOuvert, setGroupeOuvert] = useState(
-    utilisateur.role === "enseignant" ? "Résultats" : "Utilisateurs"
+    getGroupeDefaut(utilisateur.role)
   );
 
   const rolesLabels = {
@@ -93,6 +122,8 @@ function Dashboard({ utilisateur, onDeconnexion }) {
         return <LierParentEleve rafraichir={rafraichir} />;
       case "modifier-resultats":
         return <ModifierResultats utilisateur={utilisateur} />;
+      case "consulter-resultats":
+        return <ConsulterResultats utilisateur={utilisateur} />
       default:
         return (
           <div className="dashboard-accueil">
@@ -103,8 +134,8 @@ function Dashboard({ utilisateur, onDeconnexion }) {
     }
   };
 
-  const menu = utilisateur.role === "enseignant" ? MENU_ENSEIGNANT : MENU_ADMIN;
-  const afficherSidebar = utilisateur.role === "admin" || utilisateur.role === "enseignant";
+  const menu = getMenu(utilisateur.role);
+  const afficherSidebar = menu.length > 0;
 
   return (
     <div className="dashboard-container">
