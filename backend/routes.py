@@ -610,3 +610,23 @@ def creer_resultat():
         "message": "Résultat scolaire créé avec succès",
         "resultat_id": nouveau_resultat.id
     }), 201
+
+# ============================================
+# CU-14 : Modifier les résultats scolaires
+# ============================================
+@api.route("/api/resultats/<int:resultat_id>", methods=["PUT"])
+def modifier_resultat(resultat_id):
+    data = request.json
+
+    # Chercher le résultat
+    resultat = db.session.get(ResultatScolaire, resultat_id)
+    if not resultat:
+        return jsonify({"erreur": "Résultat non trouvé"}), 404
+
+    # Modifier la note si fournie
+    if data.get("note_finale") is not None:
+        resultat.note_finale = data["note_finale"]
+
+    db.session.commit()
+
+    return jsonify({"message": "Résultat scolaire modifié avec succès"}), 200
