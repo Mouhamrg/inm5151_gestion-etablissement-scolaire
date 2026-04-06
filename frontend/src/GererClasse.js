@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-function GererClasse({ rafraichir }) {
+function GererClasse({ rafraichir, onToast }) {
   const [classes, setClasses] = useState([]);
   const [enEdition, setEnEdition] = useState(null);
   const [nom, setNom] = useState("");
@@ -8,7 +8,6 @@ function GererClasse({ rafraichir }) {
   const [anneeScolaire, setAnneeScolaire] = useState("");
   const [confirmerSupprId, setConfirmerSupprId] = useState(null);
   const [erreur, setErreur] = useState("");
-  const [succes, setSucces] = useState("");
   const [chargement, setChargement] = useState(false);
 
   useEffect(() => {
@@ -31,19 +30,16 @@ function GererClasse({ rafraichir }) {
     setAnneeScolaire(classe.annee_scolaire);
     setConfirmerSupprId(null);
     setErreur("");
-    setSucces("");
   };
 
   const annulerEdition = () => {
     setEnEdition(null);
     setErreur("");
-    setSucces("");
   };
 
   const handleModifier = async (e) => {
     e.preventDefault();
     setErreur("");
-    setSucces("");
 
     if (!nom) { setErreur("Le nom ne peut pas être vide."); return; }
     if (!niveau) { setErreur("Le niveau ne peut pas être vide."); return; }
@@ -60,7 +56,7 @@ function GererClasse({ rafraichir }) {
       const data = await response.json();
       if (!response.ok) { setErreur(data.erreur || "Erreur lors de la modification."); return; }
 
-      setSucces("Classe modifiée avec succès !");
+      onToast("Classe modifiée avec succès !");
       setEnEdition(null);
       chargerClasses();
     } catch (err) {
@@ -72,7 +68,6 @@ function GererClasse({ rafraichir }) {
 
   const handleSupprimer = async (classeId) => {
     setErreur("");
-    setSucces("");
     try {
       const response = await fetch(`http://127.0.0.1:5000/api/classes/${classeId}`, {
         method: "DELETE",
@@ -81,7 +76,7 @@ function GererClasse({ rafraichir }) {
       const data = await response.json();
       if (!response.ok) { setErreur(data.erreur || "Erreur lors de la suppression."); return; }
 
-      setSucces("Classe supprimée avec succès !");
+      onToast("Classe supprimée avec succès !");
       setConfirmerSupprId(null);
       chargerClasses();
     } catch (err) {
@@ -94,7 +89,6 @@ function GererClasse({ rafraichir }) {
       <h2 className="admin-card-title">Gérer les classes</h2>
 
       {erreur && <div className="erreur-message">{erreur}</div>}
-      {succes && <div className="succes-message">{succes}</div>}
 
       <ul>
         {classes.map((classe) => (
