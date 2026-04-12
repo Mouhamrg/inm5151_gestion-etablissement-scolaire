@@ -873,3 +873,72 @@ def test_supprimer_affectation_inexistante(client):
     with app.app_context():
         aff = AffectationEleve.query.filter_by(id=999999, eleve_id=999999).first()
         assert aff is None
+
+"""Test de succès : Un parent consulte les notes de son enfant lié."""
+def test_consulter_resultat_parents_succes(client):
+    with app.app_context():
+        # 1. Création du Parent
+        u_parent = Utilisateur(identifiant="parent.cu16@uqam.ca", mot_de_passe="123", role="parent")
+        db.session.add(u_parent)
+        db.session.commit()
+
+        parent = Parent(courriel="parent.cu16@uqam.ca", nom="Parent", prenom="Test", utilisateur_id=u_parent.id)
+        db.session.add(parent)
+
+        # 2. Création de l'Élève
+        u_eleve = Utilisateur(identifiant="enfant.cu16@uqam.ca", mot_de_passe="123", role="eleve")
+        db.session.add(u_eleve)
+        db.session.commit()
+
+        eleve = Eleve(code_permanent="CU16ELEVE01", nom="Enfant", prenom="Junior", utilisateur_id=u_eleve.id)
+        db.session.add(eleve)
+        db.session.commit()
+
+        # 3. Création du lien Parent-Élève
+        lien = ParentEleve(parent_id=u_parent.id, eleve_id=u_eleve.id)
+        db.session.add(lien)
+
+        # 4. Création d'une Classe et d'un Résultat
+        classe = Classe(nom="Maths 101", niveau="Secondaire 1", annee_scolaire="2025-2026")
+        db.session.add(classe)
+        db.session.commit()
+
+        resultat = ResultatScolaire(eleve_id=eleve.id, classe_id=classe.id, note_finale=95.0)
+        db.session.add(resultat)
+        db.session.commit()
+
+        # 5. Appel de la route
+        response = client.get(f"/api/parents/{u_parent.id}/enfants/{u_eleve.id}/resultats")
+
+        assert response.status_code == 200
+        data = response.get_json()
+        assert data["enfant"] == "Junior Enfant"
+        assert len(data["resultats"]) == 1
+        assert data["resultats"][0]["note_finale"] == 95.0
+        assert data["resultats"][0]["classe_nom"] == "Maths 101"
+
+"""Test d'erreur : Un parent tente de consulter un élève avec lequel il n'est pas lié."""
+def test_consulter_resultat_parents_acces_refuse(client):
+    with app.app_context():
+        # Création d'un parent et d'un élève sans lien ParentEleve
+        u_parent = Utilisateur(identifiant="intruder@uqam.ca", mot_de_passe="123", role="parent")
+        u_eleve = Utilisateur(identifiant="autre.enfant@uqam.ca", mot_de_passe="123", role="eleve")
+        db.session.add_all([u_parent, u_eleve])
+        db.session.commit()
+
+        parent = Parent(courriel="intruder@uqam.ca", nom="Extérieur", prenom="Jean", utilisateur_id=u_parent.id)
+        eleve = Eleve(code_permanent="INTRU123", nom="Inconnu", prenom="Petit", utilisateur_id=u_eleve.id)
+        db.session.add_all([parent, eleve])
+        db.session.commit()
+
+        # Appel de la route (le lien ParentEleve n'existe pas)
+        response = client.get(f"/api/parents/{u_parent.id}/enfants/{u_eleve.id}/resultats")
+
+        assert response.status_code == 403
+        data = response.get_json()
+        assert "Accès refusé" in data["erreur"]
+
+"""Test d'erreur 404 : Parent non trouvé en base."""
+def test_consulter_resultat_parent_inexistant(client):
+    response = client.get("/api/parents/9999/enfants/1/resultats")
+    assert response.status_code == 404

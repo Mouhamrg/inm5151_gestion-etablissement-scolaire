@@ -630,3 +630,39 @@ def modifier_resultat(resultat_id):
     db.session.commit()
 
     return jsonify({"message": "Résultat scolaire modifié avec succès"}), 200
+
+# ============================================
+# CU-16 : Consulter les résultats(parents)
+# ============================================
+@api.route("/api/parents/<int:parent_id>/enfants/<int:eleve_id>/resultats", methods=["GET"])
+def consulter_resultat_parents(parent_id, eleve_id):
+    parent = Parent.query.filter_by(utilisateur_id=parent_id).first()
+    if not parent:
+        return jsonify({"erreur": "Parent non trouvé"}), 404
+    eleve = Eleve.query.filter_by(utilisateur_id=eleve_id).first()
+    if not eleve:
+        return jsonify({"erreur": "Élève non trouvé"}), 404
+    lien_parente = ParentEleve.query.filter_by(
+        parent_id=parent_id,
+        eleve_id=eleve_id
+    ).first()
+    if not lien_parente:
+        return jsonify({"erreur": "Accès refusé : vous n'êtes pas lié à cet élève"}), 403
+
+    resultats = ResultatScolaire.query.filter_by(eleve_id=eleve.id).all()
+
+    bulletin = []
+    for res in resultats:
+        # On récupère les infos de la classe pour ne pas afficher juste un ID
+        classe = db.session.get(Classe, res.classe_id)
+        bulletin.append({
+            "id_resultat": res.id,
+            "classe_nom": classe.nom if classe else "Classe inconnue",
+            "note_finale": res.note_finale,
+            "annee_scolaire": classe.annee_scolaire if classe else "N/A"
+        })
+
+    return jsonify({
+        "enfant": f"{eleve.prenom} {eleve.nom}",
+        "resultats": bulletin
+    }), 200
