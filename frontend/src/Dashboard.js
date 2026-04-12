@@ -12,6 +12,7 @@ import SaisirResultats from "./SaisirResultats";
 import ModifierResultats from "./ModifierResultats";
 import ConsulterResultats from "./ConsulterResultats";
 import Toast from "./Toast";
+import ConsulterResultatsParent from "./ConsulterResultatsParent";
 
 const MENU_ADMIN = [
   {
@@ -69,11 +70,22 @@ const MENU_ELEVE = [
   },
 ];
 
+const MENU_PARENT = [
+  {
+    groupe: "Résultats",
+    icone: "📊",
+    items: [
+      { id: "consulter-resultats-parent", label: "Résultats de mes enfants" },
+    ],
+  },
+];
+
 const getMenu = (role) => {
   switch (role) {
     case "admin":       return MENU_ADMIN;
     case "enseignant":  return MENU_ENSEIGNANT;
     case "eleve":       return MENU_ELEVE;
+    case "parent":     return MENU_PARENT;
     default:            return [];
   }
 };
@@ -83,6 +95,7 @@ const getGroupeDefaut = (role) => {
     case "admin":       return "Utilisateurs";
     case "enseignant":  return "Résultats";
     case "eleve":       return "Résultats";
+    case "parent":     return "Résultats"; 
     default :           return null; 
   }
 }
@@ -162,7 +175,9 @@ function Dashboard({ utilisateur, onDeconnexion }) {
       case "modifier-resultats":
         return <ModifierResultats utilisateur={utilisateur} />;
       case "consulter-resultats":
-        return <ConsulterResultats utilisateur={utilisateur} />
+        return <ConsulterResultats utilisateur={utilisateur} />;
+      case "consulter-resultats-parent":
+        return <ConsulterResultatsParent utilisateur={utilisateur} />
       default:
         return (
           <div className="dashboard-accueil">
@@ -251,6 +266,12 @@ function Dashboard({ utilisateur, onDeconnexion }) {
                   <button className="raccourci-card" onClick={() => setSectionActive("consulter-resultats")}>
                     <FiBarChart2 className="raccourci-icone" />
                     <span className="raccourci-label">Mes résultats</span>
+                  </button>
+                )}
+                {utilisateur.role === "parent" && (
+                  <button className="raccourci-card" onClick={() => setSectionActive("consulter-resultats-parent")}>
+                    <FiBarChart2 className="raccourci-icone" />
+                    <span className="raccourci-label">Résultats de mes enfants</span>
                   </button>
                 )}
               </div>

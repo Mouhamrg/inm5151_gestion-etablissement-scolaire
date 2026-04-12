@@ -643,8 +643,8 @@ def consulter_resultat_parents(parent_id, eleve_id):
     if not eleve:
         return jsonify({"erreur": "Élève non trouvé"}), 404
     lien_parente = ParentEleve.query.filter_by(
-        parent_id=parent_id,
-        eleve_id=eleve_id
+        parent_id=parent.id,
+        eleve_id=eleve.id
     ).first()
     if not lien_parente:
         return jsonify({"erreur": "Accès refusé : vous n'êtes pas lié à cet élève"}), 403
