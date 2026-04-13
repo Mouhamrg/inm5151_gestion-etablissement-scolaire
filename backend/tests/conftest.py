@@ -11,18 +11,33 @@ os.environ["TESTING"] = "1"
 
 from app import app
 from database import db
-from models import Utilisateur, Parent, Eleve, ParentEleve, Enseignant, Classe
-
+from models import (
+    Utilisateur, 
+    Parent, 
+    Eleve, 
+    Enseignant, 
+    Classe,
+    ParentEleve,      
+    ResultatScolaire 
+)
 
 @pytest.fixture(scope="function")
 def client():
     """Client HTTP Flask avec base vide pour chaque test."""
+    app.config["TESTING"] = True
+    app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
+    app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+    
+    ctx = app.app_context()
+    ctx.push()
+    db.create_all()
+    
     with app.test_client() as c:
-        with app.app_context():
-            db.create_all()
-            yield c
-            db.drop_all()
-
+        yield c
+    
+    db.session.remove()
+    db.drop_all()
+    ctx.pop()
 
 @pytest.fixture
 def utilisateur_admin(client):
@@ -70,7 +85,8 @@ def parent_et_eleve(client):
             premiere_connexion=False,
         )
         db.session.add(u_parent)
-        db.session.commit()
+        db.session.flush()  # ← Utiliser flush au lieu de commit
+        
         parent = Parent(
             courriel="parent@test.ca",
             nom="Parent",
@@ -78,7 +94,7 @@ def parent_et_eleve(client):
             utilisateur_id=u_parent.id,
         )
         db.session.add(parent)
-        db.session.commit()
+        db.session.flush()
 
         u_eleve = Utilisateur(
             identifiant="eleve@test.ca",
@@ -87,7 +103,8 @@ def parent_et_eleve(client):
             premiere_connexion=False,
         )
         db.session.add(u_eleve)
-        db.session.commit()
+        db.session.flush()
+        
         eleve = Eleve(
             code_permanent="ELV001",
             nom="Eleve",
@@ -96,7 +113,13 @@ def parent_et_eleve(client):
         )
         db.session.add(eleve)
         db.session.commit()
-        return {"parent_id": parent.id, "eleve_id": eleve.id}
+        
+        return {
+            "parent_id": parent.id, 
+            "eleve_id": eleve.id,
+            "user_parent_id": u_parent.id,
+            "user_eleve_id": u_eleve.id,
+        }
 
 
 @pytest.fixture
@@ -121,6 +144,7 @@ def eleve_et_classe(client):
             utilisateur_id=u_eleve.id,
         )
         db.session.add(eleve)
+        db.session.flush()
 
         # Créer une classe
         classe = Classe(
@@ -158,6 +182,7 @@ def enseignant_et_classe(client):
             utilisateur_id=u_enseignant.id,
         )
         db.session.add(enseignant)
+        db.session.flush()
 
         # Créer une classe
         classe = Classe(
@@ -201,7 +226,7 @@ def affectation_enseignant_existante(client, enseignant_et_classe):
         affectation = AffectationEnseignant(
             enseignant_id=enseignant_et_classe["enseignant_id"],
             classe_id=enseignant_et_classe["classe_id"],
-            matiere="Mathématiques",  # Valeur par défaut
+            matiere="Mathématiques",
         )
         db.session.add(affectation)
         db.session.commit()
@@ -210,4 +235,79 @@ def affectation_enseignant_existante(client, enseignant_et_classe):
             "affectation_id": affectation.id,
             "enseignant_id": enseignant_et_classe["enseignant_id"],
             "classe_id": enseignant_et_classe["classe_id"],
+        }
+
+
+@pytest.fixture
+def parent_avec_enfant_et_resultat(client):
+    """Fixture complète : parent + enfant + lien + classe + résultat pour CU-16."""
+    with app.app_context():
+        # Parent
+        u_parent = Utilisateur(
+            identifiant="parent.test@uqam.ca",
+            mot_de_passe="123",
+            role="parent",
+            premiere_connexion=False,
+        )
+        db.session.add(u_parent)
+        db.session.flush()
+        
+        parent = Parent(
+            courriel="parent.test@uqam.ca",
+            nom="Parent",
+            prenom="Test",
+            utilisateur_id=u_parent.id,
+        )
+        db.session.add(parent)
+        db.session.flush()
+        
+        # Élève
+        u_eleve = Utilisateur(
+            identifiant="eleve.test@uqam.ca",
+            mot_de_passe="123",
+            role="eleve",
+            premiere_connexion=False,
+        )
+        db.session.add(u_eleve)
+        db.session.flush()
+        
+        eleve = Eleve(
+            code_permanent="TESTELEVE01",
+            nom="Enfant",
+            prenom="Junior",
+            utilisateur_id=u_eleve.id,
+        )
+        db.session.add(eleve)
+        db.session.flush()
+        
+        # Lien Parent-Élève
+        lien = ParentEleve(parent_id=parent.id, eleve_id=eleve.id)
+        db.session.add(lien)
+        
+        # Classe
+        classe = Classe(
+            nom="Mathématiques",
+            niveau="Secondaire 1",
+            annee_scolaire="2025-2026",
+        )
+        db.session.add(classe)
+        db.session.flush()
+        
+        # Résultat
+        resultat = ResultatScolaire(
+            eleve_id=eleve.id,
+            classe_id=classe.id,
+            note_finale=95.0,
+        )
+        db.session.add(resultat)
+        db.session.commit()
+        
+        return {
+            "user_parent_id": u_parent.id,
+            "user_eleve_id": u_eleve.id,
+            "parent_id": parent.id,
+            "eleve_id": eleve.id,
+            "classe_id": classe.id,
+            "resultat_id": resultat.id,
+            "note_finale": 95.0,
         }
