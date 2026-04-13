@@ -414,7 +414,7 @@ class TestCU10AffecterEleveClasse:
             },
         )
 
-        # Deuxième affectation (doit échouer)
+        # Deuxième affectation
         response = client.post(
             "/api/affectations/eleve",
             json={
@@ -486,8 +486,6 @@ class TestCU11AffecterEnseignantClasse:
 class TestCU15ConsulterResultatsEleve:
     def test_consulter_resultats_eleve_ok(self, client):
         """Test succès : Un élève consulte ses résultats."""
-        # CORRECTION : Ne pas utiliser with app.app_context() ici
-        # car client est déjà dans un contexte d'application
         with client.application.app_context():
             # 1. Créer un utilisateur élève
             u_eleve = Utilisateur(
@@ -497,14 +495,14 @@ class TestCU15ConsulterResultatsEleve:
                 premiere_connexion=False,
             )
             db.session.add(u_eleve)
-            db.session.flush()  # Utiliser flush pour obtenir l'ID sans commit
+            db.session.flush()  
             
-            # 2. Créer le profil élève (CORRECTION : s'assurer que l'ID est présent)
+            # 2. Créer le profil élève
             eleve = Eleve(
                 code_permanent="CU15ELEVE01",
                 nom="TestEleve",
                 prenom="Jean",
-                utilisateur_id=u_eleve.id,  # Maintenant u_eleve.id existe
+                utilisateur_id=u_eleve.id,  
             )
             db.session.add(eleve)
             db.session.flush()
@@ -518,7 +516,7 @@ class TestCU15ConsulterResultatsEleve:
             db.session.add(classe)
             db.session.flush()
             
-            # 4. Créer un résultat scolaire (CORRECTION : utiliser les IDs obtenus)
+            # 4. Créer un résultat scolaire
             resultat = ResultatScolaire(
                 eleve_id=eleve.id,  # Maintenant eleve.id existe
                 classe_id=classe.id,  # Maintenant classe.id existe
@@ -764,7 +762,7 @@ class TestCU16ConsulterResultatsParent:
             db.session.add(eleve)
             db.session.commit()
             
-            # Appel de la route (pas de lien ParentEleve)
+            # Appel de la route
             response = client.get(f"/api/parents/{u_parent.id}/enfants/{u_eleve.id}/resultats")
             
             assert response.status_code == 403
@@ -792,7 +790,7 @@ class TestCU16ConsulterResultatsParent:
             db.session.add(eleve)
             db.session.commit()
             
-            # Parent ID inexistant (999)
+            # Parent ID inexistant
             response = client.get(f"/api/parents/999/enfants/{u_eleve.id}/resultats")
             
             assert response.status_code == 404
@@ -820,7 +818,7 @@ class TestCU16ConsulterResultatsParent:
             db.session.add(parent)
             db.session.commit()
             
-            # Élève ID inexistant (999)
+            # Élève ID inexistant
             response = client.get(f"/api/parents/{u_parent.id}/enfants/999/resultats")
             
             assert response.status_code == 404
@@ -866,7 +864,7 @@ class TestCU16ConsulterResultatsParent:
             utilisateur_id=u_eleve1.id
         )
         db.session.add(eleve1)
-        db.session.flush()  # ← Ajouter flush pour obtenir eleve1.id
+        db.session.flush()
 
         # Création Enfant 2
         u_eleve2 = Utilisateur(
@@ -885,9 +883,9 @@ class TestCU16ConsulterResultatsParent:
             utilisateur_id=u_eleve2.id
         )
         db.session.add(eleve2)
-        db.session.flush()  # ← Ajouter flush pour obtenir eleve2.id
+        db.session.flush() 
 
-        # Liens Parent-Élèves - CORRECTION : utiliser parent.id et eleve.id
+        # Liens Parent-Élèves
         lien1 = ParentEleve(parent_id=parent.id, eleve_id=eleve1.id)
         lien2 = ParentEleve(parent_id=parent.id, eleve_id=eleve2.id)
         db.session.add_all([lien1, lien2])
