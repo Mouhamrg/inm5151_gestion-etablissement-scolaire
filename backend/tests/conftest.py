@@ -211,3 +211,60 @@ def affectation_enseignant_existante(client, enseignant_et_classe):
             "enseignant_id": enseignant_et_classe["enseignant_id"],
             "classe_id": enseignant_et_classe["classe_id"],
         }
+
+@pytest.fixture
+def eleve_et_classe_pour_resultat(client):
+    """Crée un élève et une classe pour les tests CU-13/CU-14 (résultats scolaires)."""
+    with app.app_context():
+        # Créer un utilisateur élève
+        u_eleve = Utilisateur(
+            identifiant="eleve.resultat@test.ca",
+            mot_de_passe="123",
+            role="eleve",
+            premiere_connexion=False,
+        )
+        db.session.add(u_eleve)
+        db.session.flush()
+
+        # Créer l'élève
+        eleve = Eleve(
+            code_permanent="RESELV001",
+            nom="Eleve",
+            prenom="Resultat",
+            utilisateur_id=u_eleve.id,
+        )
+        db.session.add(eleve)
+
+        # Créer une classe
+        classe = Classe(
+            nom="Classe Test CU13", niveau="3e annee", annee_scolaire="2025-2026"
+        )
+        db.session.add(classe)
+        db.session.commit()
+
+        return {
+            "eleve_id": eleve.id,
+            "classe_id": classe.id,
+        }
+
+
+@pytest.fixture
+def resultat_existant(client, eleve_et_classe_pour_resultat):
+    """Crée un résultat scolaire existant pour les tests CU-14."""
+    with app.app_context():
+        from models import ResultatScolaire
+
+        resultat = ResultatScolaire(
+            eleve_id=eleve_et_classe_pour_resultat["eleve_id"],
+            classe_id=eleve_et_classe_pour_resultat["classe_id"],
+            note_finale=75.0
+        )
+        db.session.add(resultat)
+        db.session.commit()
+
+        return {
+            "resultat_id": resultat.id,
+            "eleve_id": eleve_et_classe_pour_resultat["eleve_id"],
+            "classe_id": eleve_et_classe_pour_resultat["classe_id"],
+            "note_finale": 75.0
+        }

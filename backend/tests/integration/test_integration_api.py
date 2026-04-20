@@ -154,7 +154,7 @@ class TestCU03CreerUtilisateur:
                 "identifiant": "nouveau.user@test.ca",
                 "role": "enseignant",
                 "nom": "Dupont",
-                "prenom": "Jean"         
+                "prenom": "Jean"
             }
         )
         assert r.status_code == 201
@@ -246,16 +246,16 @@ class TestCU06LierParentEleve:
         # Récupérer les objets depuis la base de données
         parent = db.session.get(Parent, parent_et_eleve['parent_id'])
         eleve = db.session.get(Eleve, parent_et_eleve['eleve_id'])
-        
+
         # S'assurer que les objets existent
         assert parent is not None, "Le parent n'existe pas dans la BD"
         assert eleve is not None, "L'élève n'existe pas dans la BD"
-        
+
         response = client.post(
             f"/api/parents/{parent.utilisateur_id}/eleves",
             json={"eleve_id": eleve.utilisateur_id},  # plus besoin de json.dumps()
         )
-        
+
         assert response.status_code == 201
         data = response.get_json()
         assert "message" in data
@@ -264,36 +264,36 @@ class TestCU06LierParentEleve:
     def test_lier_parent_eleve_sans_eleve_id(self, client, parent_et_eleve):
         """Test avec eleve_id manquant."""
         parent = db.session.get(Parent, parent_et_eleve['parent_id'])
-        
+
         response = client.post(
             f"/api/parents/{parent.utilisateur_id}/eleves",
             json={},
         )
-        
+
         assert response.status_code == 400
         assert "eleve_id requis" in response.get_json().get("erreur", "").lower()
 
     def test_lier_parent_eleve_parent_inexistant(self, client, parent_et_eleve):
         """Test avec parent_id inexistant."""
         eleve = db.session.get(Eleve, parent_et_eleve['eleve_id'])
-        
+
         response = client.post(
             "/api/parents/99999/eleves",
             json={"eleve_id": eleve.utilisateur_id},
         )
-        
+
         assert response.status_code == 404
         assert "parent non trouvé" in response.get_json().get("erreur", "").lower()
 
     def test_lier_parent_eleve_eleve_inexistant(self, client, parent_et_eleve):
         """Test avec eleve_id inexistant."""
         parent = db.session.get(Parent, parent_et_eleve['parent_id'])
-        
+
         response = client.post(
             f"/api/parents/{parent.utilisateur_id}/eleves",
             json={"eleve_id": 99999},
         )
-        
+
         assert response.status_code == 404
         assert "élève non trouvé" in response.get_json().get("erreur", "").lower()
 
@@ -301,14 +301,14 @@ class TestCU06LierParentEleve:
         """Double liaison même parent-élève → 409."""
         parent = db.session.get(Parent, parent_et_eleve['parent_id'])
         eleve = db.session.get(Eleve, parent_et_eleve['eleve_id'])
-        
+
         url = f"/api/parents/{parent.utilisateur_id}/eleves"
         payload = {"eleve_id": eleve.utilisateur_id}
-        
+
         # Première liaison
         response1 = client.post(url, json=payload)
         assert response1.status_code == 201
-        
+
         # Deuxième liaison
         response2 = client.post(url, json=payload)
         assert response2.status_code == 409
@@ -326,7 +326,7 @@ class TestCU10AffecterEleveClasse:
                 "classe_id": eleve_et_classe["classe_id"]
             }
         )
-        
+
         assert response.status_code == 201
         data = response.get_json()
         assert "message" in data
@@ -378,7 +378,7 @@ class TestCU10AffecterEleveClasse:
                 "classe_id": eleve_et_classe["classe_id"]
             }
         )
-        
+
         # Deuxième affectation (doit échouer)
         response = client.post(
             "/api/affectations/eleve",
@@ -429,7 +429,7 @@ class TestCU11AffecterEnseignantClasse:
                 "matiere": "Mathématiques"
             }
         )
-        
+
         # Deuxième affectation (doit échouer)
         response = client.post(
             "/api/affectations/enseignant",
@@ -441,3 +441,118 @@ class TestCU11AffecterEnseignantClasse:
         )
         assert response.status_code == 409
         assert "déjà affecté" in response.get_json().get("erreur", "").lower()
+
+        # ========== CU-13 : Saisir les résultats scolaires ==========
+class TestCU13SaisirResultat:
+    def test_saisir_resultat_ok(self, client, eleve_et_classe_pour_resultat):
+        """Saisie d'un résultat scolaire réussie."""
+        response = client.post(
+            "/api/resultats",
+            json={
+                "eleve_id": eleve_et_classe_pour_resultat["eleve_id"],
+                "classe_id": eleve_et_classe_pour_resultat["classe_id"],
+                "note_finale": 85.5
+            }
+        )
+        assert response.status_code == 201
+        data = response.get_json()
+        assert "message" in data
+        assert "resultat_id" in data
+        assert "succès" in data["message"].lower()
+
+    def test_saisir_resultat_sans_eleve_id(self, client, eleve_et_classe_pour_resultat):
+        """400 si eleve_id manquant."""
+        response = client.post(
+            "/api/resultats",
+            json={
+                "classe_id": eleve_et_classe_pour_resultat["classe_id"],
+                "note_finale": 85.5
+            }
+        )
+        assert response.status_code == 400
+        assert "requis" in response.get_json().get("erreur", "").lower()
+
+    def test_saisir_resultat_sans_classe_id(self, client, eleve_et_classe_pour_resultat):
+        """400 si classe_id manquant."""
+        response = client.post(
+            "/api/resultats",
+            json={
+                "eleve_id": eleve_et_classe_pour_resultat["eleve_id"],
+                "note_finale": 85.5
+            }
+        )
+        assert response.status_code == 400
+
+    def test_saisir_resultat_sans_note(self, client, eleve_et_classe_pour_resultat):
+        """400 si note_finale manquante."""
+        response = client.post(
+            "/api/resultats",
+            json={
+                "eleve_id": eleve_et_classe_pour_resultat["eleve_id"],
+                "classe_id": eleve_et_classe_pour_resultat["classe_id"]
+            }
+        )
+        assert response.status_code == 400
+
+    def test_saisir_resultat_eleve_inexistant(self, client, eleve_et_classe_pour_resultat):
+        """404 si élève non trouvé."""
+        response = client.post(
+            "/api/resultats",
+            json={
+                "eleve_id": 99999,
+                "classe_id": eleve_et_classe_pour_resultat["classe_id"],
+                "note_finale": 85.5
+            }
+        )
+        assert response.status_code == 404
+        assert "élève non trouvé" in response.get_json().get("erreur", "").lower()
+
+    def test_saisir_resultat_classe_inexistante(self, client, eleve_et_classe_pour_resultat):
+        """404 si classe non trouvée."""
+        response = client.post(
+            "/api/resultats",
+            json={
+                "eleve_id": eleve_et_classe_pour_resultat["eleve_id"],
+                "classe_id": 99999,
+                "note_finale": 85.5
+            }
+        )
+        assert response.status_code == 404
+        assert "classe non trouvée" in response.get_json().get("erreur", "").lower()
+
+    def test_saisir_resultat_doublon(self, client, eleve_et_classe_pour_resultat):
+        """409 si un résultat existe déjà pour cet élève dans cette classe."""
+        payload = {
+            "eleve_id": eleve_et_classe_pour_resultat["eleve_id"],
+            "classe_id": eleve_et_classe_pour_resultat["classe_id"],
+            "note_finale": 85.5
+        }
+        # Première saisie
+        client.post("/api/resultats", json=payload)
+
+        # Deuxième saisie (doit échouer)
+        response = client.post("/api/resultats", json=payload)
+        assert response.status_code == 409
+        assert "existe déjà" in response.get_json().get("erreur", "").lower()
+
+
+# ========== CU-14 : Modifier les résultats scolaires ==========
+class TestCU14ModifierResultat:
+    def test_modifier_resultat_ok(self, client, resultat_existant):
+        """Modification d'un résultat scolaire réussie."""
+        response = client.put(
+            f"/api/resultats/{resultat_existant['resultat_id']}",
+            json={"note_finale": 92.0}
+        )
+        assert response.status_code == 200
+        data = response.get_json()
+        assert "modifié" in data["message"].lower() or "succès" in data["message"].lower()
+
+    def test_modifier_resultat_inexistant(self, client):
+        """404 si résultat non trouvé."""
+        response = client.put(
+            "/api/resultats/99999",
+            json={"note_finale": 92.0}
+        )
+        assert response.status_code == 404
+        assert "non trouvé" in response.get_json().get("erreur", "").lower()
