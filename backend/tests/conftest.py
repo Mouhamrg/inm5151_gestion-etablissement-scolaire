@@ -1,8 +1,3 @@
-"""
-Configuration pytest pour les tests d'intégration backend.
-Utilise SQLite en mémoire (pas la base PostgreSQL de dev).
-"""
-
 import os
 import pytest
 
@@ -11,18 +6,33 @@ os.environ["TESTING"] = "1"
 
 from app import app
 from database import db
-from models import Utilisateur, Parent, Eleve, ParentEleve, Enseignant, Classe
-
+from models import (
+    Utilisateur,
+    Parent,
+    Eleve,
+    Enseignant,
+    Classe,
+    ParentEleve,
+    ResultatScolaire
+)
 
 @pytest.fixture(scope="function")
 def client():
     """Client HTTP Flask avec base vide pour chaque test."""
-    with app.test_client() as c:
-        with app.app_context():
-            db.create_all()
-            yield c
-            db.drop_all()
+    app.config["TESTING"] = True
+    app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
+    app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
+    ctx = app.app_context()
+    ctx.push()
+    db.create_all()
+
+    with app.test_client() as c:
+        yield c
+
+    db.session.remove()
+    db.drop_all()
+    ctx.pop()
 
 @pytest.fixture
 def utilisateur_admin(client):
@@ -70,7 +80,8 @@ def parent_et_eleve(client):
             premiere_connexion=False,
         )
         db.session.add(u_parent)
-        db.session.commit()
+        db.session.flush()
+
         parent = Parent(
             courriel="parent@test.ca",
             nom="Parent",
@@ -78,7 +89,7 @@ def parent_et_eleve(client):
             utilisateur_id=u_parent.id,
         )
         db.session.add(parent)
-        db.session.commit()
+        db.session.flush()
 
         u_eleve = Utilisateur(
             identifiant="eleve@test.ca",
@@ -87,7 +98,8 @@ def parent_et_eleve(client):
             premiere_connexion=False,
         )
         db.session.add(u_eleve)
-        db.session.commit()
+        db.session.flush()
+
         eleve = Eleve(
             code_permanent="ELV001",
             nom="Eleve",
@@ -96,14 +108,19 @@ def parent_et_eleve(client):
         )
         db.session.add(eleve)
         db.session.commit()
-        return {"parent_id": parent.id, "eleve_id": eleve.id}
+
+        return {
+            "parent_id": parent.id,
+            "eleve_id": eleve.id,
+            "user_parent_id": u_parent.id,
+            "user_eleve_id": u_eleve.id,
+        }
 
 
 @pytest.fixture
 def eleve_et_classe(client):
     """Crée un élève et une classe pour les tests CU-10 (affectation élève-classe)."""
     with app.app_context():
-        # Créer un utilisateur élève
         u_eleve = Utilisateur(
             identifiant="eleve.affectation@test.ca",
             mot_de_passe="123",
@@ -113,7 +130,6 @@ def eleve_et_classe(client):
         db.session.add(u_eleve)
         db.session.flush()
 
-        # Créer l'élève
         eleve = Eleve(
             code_permanent="AFFELV001",
             nom="Eleve",
@@ -121,8 +137,8 @@ def eleve_et_classe(client):
             utilisateur_id=u_eleve.id,
         )
         db.session.add(eleve)
+        db.session.flush()
 
-        # Créer une classe
         classe = Classe(
             nom="Classe Test CU10", niveau="1ere annee", annee_scolaire="2025-2026"
         )
@@ -140,7 +156,6 @@ def eleve_et_classe(client):
 def enseignant_et_classe(client):
     """Crée un enseignant et une classe pour les tests CU-11 (affectation enseignant-classe)."""
     with app.app_context():
-        # Créer un utilisateur enseignant
         u_enseignant = Utilisateur(
             identifiant="enseignant.affectation@test.ca",
             mot_de_passe="123",
@@ -150,7 +165,6 @@ def enseignant_et_classe(client):
         db.session.add(u_enseignant)
         db.session.flush()
 
-        # Créer l'enseignant
         enseignant = Enseignant(
             courriel="enseignant.affectation@test.ca",
             nom="Enseignant",
@@ -158,8 +172,8 @@ def enseignant_et_classe(client):
             utilisateur_id=u_enseignant.id,
         )
         db.session.add(enseignant)
+        db.session.flush()
 
-        # Créer une classe
         classe = Classe(
             nom="Classe Test CU11", niveau="2e annee", annee_scolaire="2025-2026"
         )
@@ -201,7 +215,7 @@ def affectation_enseignant_existante(client, enseignant_et_classe):
         affectation = AffectationEnseignant(
             enseignant_id=enseignant_et_classe["enseignant_id"],
             classe_id=enseignant_et_classe["classe_id"],
-            matiere="Mathématiques",  # Valeur par défaut
+            matiere="Mathématiques",
         )
         db.session.add(affectation)
         db.session.commit()
@@ -212,11 +226,12 @@ def affectation_enseignant_existante(client, enseignant_et_classe):
             "classe_id": enseignant_et_classe["classe_id"],
         }
 
+
+# ========== Fixtures CU-13/CU-14 (Aboubacar) ==========
 @pytest.fixture
 def eleve_et_classe_pour_resultat(client):
     """Crée un élève et une classe pour les tests CU-13/CU-14 (résultats scolaires)."""
     with app.app_context():
-        # Créer un utilisateur élève
         u_eleve = Utilisateur(
             identifiant="eleve.resultat@test.ca",
             mot_de_passe="123",
@@ -226,7 +241,6 @@ def eleve_et_classe_pour_resultat(client):
         db.session.add(u_eleve)
         db.session.flush()
 
-        # Créer l'élève
         eleve = Eleve(
             code_permanent="RESELV001",
             nom="Eleve",
@@ -235,7 +249,6 @@ def eleve_et_classe_pour_resultat(client):
         )
         db.session.add(eleve)
 
-        # Créer une classe
         classe = Classe(
             nom="Classe Test CU13", niveau="3e annee", annee_scolaire="2025-2026"
         )
@@ -252,8 +265,6 @@ def eleve_et_classe_pour_resultat(client):
 def resultat_existant(client, eleve_et_classe_pour_resultat):
     """Crée un résultat scolaire existant pour les tests CU-14."""
     with app.app_context():
-        from models import ResultatScolaire
-
         resultat = ResultatScolaire(
             eleve_id=eleve_et_classe_pour_resultat["eleve_id"],
             classe_id=eleve_et_classe_pour_resultat["classe_id"],
@@ -267,4 +278,75 @@ def resultat_existant(client, eleve_et_classe_pour_resultat):
             "eleve_id": eleve_et_classe_pour_resultat["eleve_id"],
             "classe_id": eleve_et_classe_pour_resultat["classe_id"],
             "note_finale": 75.0
+        }
+
+
+# ========== Fixture CU-16 (Sofiane) ==========
+@pytest.fixture
+def parent_avec_enfant_et_resultat(client):
+    """Fixture complète : parent + enfant + lien + classe + résultat pour CU-16."""
+    with app.app_context():
+        u_parent = Utilisateur(
+            identifiant="parent.test@uqam.ca",
+            mot_de_passe="123",
+            role="parent",
+            premiere_connexion=False,
+        )
+        db.session.add(u_parent)
+        db.session.flush()
+
+        parent = Parent(
+            courriel="parent.test@uqam.ca",
+            nom="Parent",
+            prenom="Test",
+            utilisateur_id=u_parent.id,
+        )
+        db.session.add(parent)
+        db.session.flush()
+
+        u_eleve = Utilisateur(
+            identifiant="eleve.test@uqam.ca",
+            mot_de_passe="123",
+            role="eleve",
+            premiere_connexion=False,
+        )
+        db.session.add(u_eleve)
+        db.session.flush()
+
+        eleve = Eleve(
+            code_permanent="TESTELEVE01",
+            nom="Enfant",
+            prenom="Junior",
+            utilisateur_id=u_eleve.id,
+        )
+        db.session.add(eleve)
+        db.session.flush()
+
+        lien = ParentEleve(parent_id=parent.id, eleve_id=eleve.id)
+        db.session.add(lien)
+
+        classe = Classe(
+            nom="Mathématiques",
+            niveau="Secondaire 1",
+            annee_scolaire="2025-2026",
+        )
+        db.session.add(classe)
+        db.session.flush()
+
+        resultat = ResultatScolaire(
+            eleve_id=eleve.id,
+            classe_id=classe.id,
+            note_finale=95.0,
+        )
+        db.session.add(resultat)
+        db.session.commit()
+
+        return {
+            "user_parent_id": u_parent.id,
+            "user_eleve_id": u_eleve.id,
+            "parent_id": parent.id,
+            "eleve_id": eleve.id,
+            "classe_id": classe.id,
+            "resultat_id": resultat.id,
+            "note_finale": 95.0,
         }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-function GererUtilisateur({ utilisateurConnecte, rafraichir, onUtilisateurModifie }) {
+function GererUtilisateur({ utilisateurConnecte, rafraichir, onUtilisateurModifie, onToast }) {
   const [utilisateurs, setUtilisateurs] = useState([]);
   const [recherche, setRecherche] = useState("");
   const [filtreRole, setFiltreRole] = useState("");
@@ -9,7 +9,6 @@ function GererUtilisateur({ utilisateurConnecte, rafraichir, onUtilisateurModifi
   const [role, setRole] = useState("");
   const [confirmerSupprId, setConfirmerSupprId] = useState(null);
   const [erreur, setErreur] = useState("");
-  const [succes, setSucces] = useState("");
   const [chargement, setChargement] = useState(false);
 
   useEffect(() => {
@@ -43,19 +42,16 @@ function GererUtilisateur({ utilisateurConnecte, rafraichir, onUtilisateurModifi
     setRole(user.role);
     setConfirmerSupprId(null);
     setErreur("");
-    setSucces("");
   };
 
   const annulerEdition = () => {
     setEnEdition(null);
     setErreur("");
-    setSucces("");
   };
 
   const handleModifier = async (e) => {
     e.preventDefault();
     setErreur("");
-    setSucces("");
 
     if (!identifiant) {
       setErreur("L'identifiant ne peut pas être vide.");
@@ -77,7 +73,7 @@ function GererUtilisateur({ utilisateurConnecte, rafraichir, onUtilisateurModifi
         return;
       }
 
-      setSucces("Utilisateur modifié avec succès !");
+      onToast("Utilisateur modifié avec succès !");
       setEnEdition(null);
       chargerUtilisateurs();
       if (onUtilisateurModifie) onUtilisateurModifie();
@@ -90,7 +86,6 @@ function GererUtilisateur({ utilisateurConnecte, rafraichir, onUtilisateurModifi
 
   const handleSupprimer = async (userId) => {
     setErreur("");
-    setSucces("");
     try {
       const response = await fetch(`http://127.0.0.1:5000/api/users/${userId}`, {
         method: "DELETE",
@@ -103,7 +98,7 @@ function GererUtilisateur({ utilisateurConnecte, rafraichir, onUtilisateurModifi
         return;
       }
 
-      setSucces("Utilisateur supprimé avec succès !");
+      onToast("Utilisateur supprimé avec succès !");
       setConfirmerSupprId(null);
       chargerUtilisateurs();
     } catch (err) {
@@ -116,7 +111,6 @@ function GererUtilisateur({ utilisateurConnecte, rafraichir, onUtilisateurModifi
       <h2 className="admin-card-title">Gérer les comptes utilisateurs</h2>
 
       {erreur && <div className="erreur-message">{erreur}</div>}
-      {succes && <div className="succes-message">{succes}</div>}
 
       <div className="filtres-utilisateurs">
         <select
@@ -132,7 +126,7 @@ function GererUtilisateur({ utilisateurConnecte, rafraichir, onUtilisateurModifi
           type="text"
           placeholder="Rechercher par nom..."
           value={recherche}
-          onChange={(e) => { setRecherche(e.target.value); setConfirmerSupprId(null); setEnEdition(null); setErreur(""); setSucces(""); }}
+          onChange={(e) => { setRecherche(e.target.value); setConfirmerSupprId(null); setEnEdition(null); setErreur(""); }}
         />
       </div>
 

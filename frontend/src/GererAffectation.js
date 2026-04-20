@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-function GererAffectation() {
+function GererAffectation({ onToast }) {
   const [onglet, setOnglet] = useState("eleve");
   const [eleves, setEleves] = useState([]);
   const [enseignants, setEnseignants] = useState([]);
@@ -15,7 +15,6 @@ function GererAffectation() {
 
   const [confirmerRetraitId, setConfirmerRetraitId] = useState(null);
   const [erreur, setErreur] = useState("");
-  const [succes, setSucces] = useState("");
 
   useEffect(() => {
     chargerClasses();
@@ -62,7 +61,6 @@ function GererAffectation() {
 
   const handleAffecter = async () => {
     setErreur("");
-    setSucces("");
 
     if (onglet === "eleve" && (!eleveId || !classeId)) {
       setErreur("Veuillez sélectionner un élève et une classe.");
@@ -91,7 +89,7 @@ function GererAffectation() {
       const data = await response.json();
       if (!response.ok) { setErreur(data.erreur || "Erreur lors de l'affectation."); return; }
 
-      setSucces(onglet === "eleve" ? "Élève affecté avec succès !" : "Enseignant affecté avec succès !");
+      onToast(onglet === "eleve" ? "Élève affecté avec succès !" : "Enseignant affecté avec succès !");
       setEleveId(""); setEnseignantId(""); setClasseId(""); setMatiere("");
       onglet === "eleve" ? chargerAffectationsEleves() : chargerAffectationsEnseignants();
     } catch (err) {
@@ -101,7 +99,6 @@ function GererAffectation() {
 
   const handleRetirer = async (affectationId) => {
     setErreur("");
-    setSucces("");
     try {
       const url = onglet === "eleve"
         ? `http://127.0.0.1:5000/api/affectations/eleve/${affectationId}`
@@ -115,7 +112,7 @@ function GererAffectation() {
         return;
       }
 
-      setSucces("Affectation retirée avec succès !");
+      onToast("Affectation retirée avec succès !");
       setConfirmerRetraitId(null);
       onglet === "eleve" ? chargerAffectationsEleves() : chargerAffectationsEnseignants();
     } catch (err) {
@@ -132,20 +129,19 @@ function GererAffectation() {
       <div className="retirer-onglets">
         <button
           className={`retirer-onglet${onglet === "eleve" ? " actif" : ""}`}
-          onClick={() => { setOnglet("eleve"); setErreur(""); setSucces(""); setConfirmerRetraitId(null); }}
+          onClick={() => { setOnglet("eleve"); setErreur(""); setConfirmerRetraitId(null); }}
         >
           Élève
         </button>
         <button
           className={`retirer-onglet${onglet === "enseignant" ? " actif" : ""}`}
-          onClick={() => { setOnglet("enseignant"); setErreur(""); setSucces(""); setConfirmerRetraitId(null); }}
+          onClick={() => { setOnglet("enseignant"); setErreur(""); setConfirmerRetraitId(null); }}
         >
           Enseignant
         </button>
       </div>
 
       {erreur && <div className="erreur-message">{erreur}</div>}
-      {succes && <div className="succes-message">{succes}</div>}
 
       {/* Formulaire affecter */}
       <div className="affectation-section-titre">Affecter</div>

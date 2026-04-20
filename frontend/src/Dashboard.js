@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { FiUserPlus, FiBook, FiUsers, FiEdit, FiBarChart2, FiClipboard } from "react-icons/fi";
+import { PieChart, Pie, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import CreerUtilisateur from "./CreerUtilisateur";
 import LierParentEleve from "./LierParentEleve";
 import GererUtilisateur from "./GererUtilisateur";
@@ -6,8 +8,13 @@ import CreerClasse from "./CreerClasse";
 import GererClasse from "./GererClasse";
 import logo from "./logoblanc.png";
 import GererAffectation from "./GererAffectation";
+import SaisirResultats from "./SaisirResultats";
+import ModifierResultats from "./ModifierResultats";
+import ConsulterResultats from "./ConsulterResultats";
+import Toast from "./Toast";
+import ConsulterResultatsParent from "./ConsulterResultatsParent";
 
-const MENU = [
+const MENU_ADMIN = [
   {
     groupe: "Utilisateurs",
     icone: "👤",
@@ -32,12 +39,104 @@ const MENU = [
       { id: "lier-parent", label: "Lier parent-élève" },
     ],
   },
+  {
+    groupe: "Résultats",
+    icone: "📊",
+    items: [
+      { id: "saisir-resultats", label: "Saisir les résultats" },
+      { id: "modifier-resultats", label: "Modifier les résultats" },
+    ],
+  },
 ];
+
+const MENU_ENSEIGNANT = [
+  {
+    groupe: "Résultats",
+    icone: "📊",
+    items: [
+      { id: "saisir-resultats", label: "Saisir les résultats" },
+      { id: "modifier-resultats", label: "Modifier les résultats" },
+    ],
+  },
+];
+
+const MENU_ELEVE = [
+  {
+    groupe: "Résultats",
+    icone: "📊",
+    items: [
+      { id: "consulter-resultats", label: "Mes résultats" }
+    ],
+  },
+];
+
+const MENU_PARENT = [
+  {
+    groupe: "Résultats",
+    icone: "📊",
+    items: [
+      { id: "consulter-resultats-parent", label: "Résultats de mes enfants" },
+    ],
+  },
+];
+
+const getMenu = (role) => {
+  switch (role) {
+    case "admin":       return MENU_ADMIN;
+    case "enseignant":  return MENU_ENSEIGNANT;
+    case "eleve":       return MENU_ELEVE;
+    case "parent":     return MENU_PARENT;
+    default:            return [];
+  }
+};
+
+const getGroupeDefaut = (role) => {
+  switch (role) {
+    case "admin":       return "Utilisateurs";
+    case "enseignant":  return "Résultats";
+    case "eleve":       return "Résultats";
+    case "parent":     return "Résultats"; 
+    default :           return null; 
+  }
+}
 
 function Dashboard({ utilisateur, onDeconnexion }) {
   const [rafraichir, setRafraichir] = useState(0);
   const [sectionActive, setSectionActive] = useState(null);
-  const [groupeOuvert, setGroupeOuvert] = useState("Utilisateurs");
+  const [groupeOuvert, setGroupeOuvert] = useState(
+    getGroupeDefaut(utilisateur.role)
+  );
+  const [stats, setStats] = useState({ eleves: 0, enseignants: 0, parents: 0, classes: 0 });
+  const [toast, setToast] = useState({ message: "", type: "succes" });
+
+  const showToast = (message, type = "succes") => {
+    setToast({ message, type });
+  };
+
+  useEffect(() => {
+    if (utilisateur.role === "admin") {
+      chargerStats();
+    }
+  }, [rafraichir]);
+
+  const chargerStats = async () => {
+    try {
+      const [usersRes, classesRes] = await Promise.all([
+        fetch("http://127.0.0.1:5000/api/users"),
+        fetch("http://127.0.0.1:5000/api/classes"),
+      ]);
+      const users = await usersRes.json();
+      const classes = await classesRes.json();
+      setStats({
+        eleves: users.filter(u => u.role === "eleve").length,
+        enseignants: users.filter(u => u.role === "enseignant").length,
+        parents: users.filter(u => u.role === "parent").length,
+        classes: classes.length,
+      });
+    } catch (err) {
+      console.error("Erreur chargement stats", err);
+    }
+  };
 
   const rolesLabels = {
     admin: "Administrateur",
@@ -60,26 +159,130 @@ function Dashboard({ utilisateur, onDeconnexion }) {
   const renderContenu = () => {
     switch (sectionActive) {
       case "creer-utilisateur":
-        return <CreerUtilisateur onUtilisateurCree={() => setRafraichir(r => r + 1)} />;
+        return <CreerUtilisateur onUtilisateurCree={() => { setRafraichir(r => r + 1); showToast("Utilisateur créé avec succès !"); }} />;
       case "gerer-utilisateur":
-        return <GererUtilisateur utilisateurConnecte={utilisateur} rafraichir={rafraichir} onUtilisateurModifie={() => setRafraichir(r => r + 1)} />;
+        return <GererUtilisateur utilisateurConnecte={utilisateur} rafraichir={rafraichir} onUtilisateurModifie={() => { setRafraichir(r => r + 1); showToast("Utilisateur modifié avec succès !"); }} />;
       case "creer-classe":
-        return <CreerClasse onClasseCree={() => setRafraichir(r => r + 1)} />;
+        return <CreerClasse onClasseCree={() => { setRafraichir(r => r + 1); showToast("Classe créée avec succès !"); }} />;
       case "gerer-classe":
-        return <GererClasse rafraichir={rafraichir} />;
+        return <GererClasse rafraichir={rafraichir} onToast={showToast} />;
       case "gerer-affectation":
-        return <GererAffectation />;
+        return <GererAffectation onToast={showToast} />;
       case "lier-parent":
-        return <LierParentEleve rafraichir={rafraichir} />;
+        return <LierParentEleve rafraichir={rafraichir} onToast={showToast} />;
+      case "saisir-resultats":
+        return <SaisirResultats onToast={showToast} />;
+      case "modifier-resultats":
+        return <ModifierResultats utilisateur={utilisateur} />;
+      case "consulter-resultats":
+        return <ConsulterResultats utilisateur={utilisateur} />;
+      case "consulter-resultats-parent":
+        return <ConsulterResultatsParent utilisateur={utilisateur} />
       default:
         return (
           <div className="dashboard-accueil">
-            <h2>Bienvenue sur AGES</h2>
-            <p>Sélectionnez une action dans le menu pour commencer.</p>
+            {utilisateur.role === "admin" && (
+              <div className="stats-header">
+                <div className="stats-container">
+                  <div className="stat-card">
+                    <span className="stat-nombre">{stats.eleves}</span>
+                    <span className="stat-label">Élèves</span>
+                  </div>
+                  <div className="stat-card">
+                    <span className="stat-nombre">{stats.enseignants}</span>
+                    <span className="stat-label">Enseignants</span>
+                  </div>
+                  <div className="stat-card">
+                    <span className="stat-nombre">{stats.parents}</span>
+                    <span className="stat-label">Parents</span>
+                  </div>
+                  <div className="stat-card">
+                    <span className="stat-nombre">{stats.classes}</span>
+                    <span className="stat-label">Classes</span>
+                  </div>
+                </div>
+                {(stats.eleves + stats.enseignants + stats.parents) > 0 && (
+                  <div className="stats-graphique">
+                    <p className="stats-graphique-titre">Répartition des utilisateurs</p>
+                    <ResponsiveContainer width={220} height={200}>
+                      <PieChart>
+                        <Pie
+                          data={[
+                            { name: "Élèves", value: stats.eleves, fill: "#2e6da4" },
+                            { name: "Enseignants", value: stats.enseignants, fill: "#60a5fa" },
+                            { name: "Parents", value: stats.parents, fill: "#93c5fd" },
+                          ].filter(d => d.value > 0)}
+                          cx="50%"
+                          cy="50%"
+                          innerRadius={50}
+                          outerRadius={75}
+                          dataKey="value"
+                        />
+                        <Tooltip />
+                        <Legend iconSize={10} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
+              </div>
+            )}
+            <div className="accueil-centre">
+              <h2>Bienvenue, {rolesLabels[utilisateur.role]}</h2>
+              <p>Sélectionnez une action dans le menu ou utilisez un raccourci ci-dessous.</p>
+              <div className="accueil-raccourcis">
+                {utilisateur.role === "admin" && (
+                  <>
+                    <button className="raccourci-card" onClick={() => setSectionActive("creer-utilisateur")}>
+                      <FiUserPlus className="raccourci-icone" />
+                      <span className="raccourci-label">Créer un utilisateur</span>
+                    </button>
+                    <button className="raccourci-card" onClick={() => setSectionActive("creer-classe")}>
+                      <FiBook className="raccourci-icone" />
+                      <span className="raccourci-label">Créer une classe</span>
+                    </button>
+                    <button className="raccourci-card" onClick={() => setSectionActive("gerer-affectation")}>
+                      <FiUsers className="raccourci-icone" />
+                      <span className="raccourci-label">Gérer les affectations</span>
+                    </button>
+                    <button className="raccourci-card" onClick={() => setSectionActive("saisir-resultats")}>
+                      <FiClipboard className="raccourci-icone" />
+                      <span className="raccourci-label">Saisir les résultats</span>
+                    </button>
+                  </>
+                )}
+                {utilisateur.role === "enseignant" && (
+                  <>
+                    <button className="raccourci-card" onClick={() => setSectionActive("saisir-resultats")}>
+                      <FiClipboard className="raccourci-icone" />
+                      <span className="raccourci-label">Saisir les résultats</span>
+                    </button>
+                    <button className="raccourci-card" onClick={() => setSectionActive("modifier-resultats")}>
+                      <FiEdit className="raccourci-icone" />
+                      <span className="raccourci-label">Modifier les résultats</span>
+                    </button>
+                  </>
+                )}
+                {utilisateur.role === "eleve" && (
+                  <button className="raccourci-card" onClick={() => setSectionActive("consulter-resultats")}>
+                    <FiBarChart2 className="raccourci-icone" />
+                    <span className="raccourci-label">Mes résultats</span>
+                  </button>
+                )}
+                {utilisateur.role === "parent" && (
+                  <button className="raccourci-card" onClick={() => setSectionActive("consulter-resultats-parent")}>
+                    <FiBarChart2 className="raccourci-icone" />
+                    <span className="raccourci-label">Résultats de mes enfants</span>
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
         );
     }
   };
+
+  const menu = getMenu(utilisateur.role);
+  const afficherSidebar = menu.length > 0;
 
   return (
     <div className="dashboard-container">
@@ -99,15 +302,15 @@ function Dashboard({ utilisateur, onDeconnexion }) {
       </header>
 
       <div className="dashboard-body">
-        {utilisateur.role === "admin" && (
+        {afficherSidebar && (
           <aside className="sidebar">
-            {MENU.map(({ groupe, icone, items }) => (
+            {menu.map(({ groupe, items }) => (
               <div key={groupe} className="sidebar-groupe">
                 <button
                   className={`sidebar-groupe-titre ${groupeOuvert === groupe ? "ouvert" : ""}`}
                   onClick={() => toggleGroupe(groupe)}
                 >
-                  <span>{icone} {groupe}</span>
+                  <span>{groupe}</span>
                   <span className="sidebar-chevron">{groupeOuvert === groupe ? "▾" : "▸"}</span>
                 </button>
                 {groupeOuvert === groupe && (
@@ -133,6 +336,12 @@ function Dashboard({ utilisateur, onDeconnexion }) {
           {renderContenu()}
         </main>
       </div>
+
+      <Toast
+        message={toast.message}
+        type={toast.type}
+        onClose={() => setToast({ message: "", type: "succes" })}
+      />
     </div>
   );
 }

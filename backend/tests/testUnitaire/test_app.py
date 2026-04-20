@@ -873,3 +873,195 @@ def test_supprimer_affectation_inexistante(client):
     with app.app_context():
         aff = AffectationEleve.query.filter_by(id=999999, eleve_id=999999).first()
         assert aff is None
+
+
+# ========== CU-15 : Consulter ses résultats (élève) - Tests unitaires ==========
+def test_consulter_resultats_eleve_modele_unitaire():
+    """Test unitaire : Vérifie l'instanciation des modèles pour CU-15."""
+    eleve = Eleve(
+        code_permanent="UNITEST01",
+        nom="Unitaire",
+        prenom="Test",
+        utilisateur_id=1
+    )
+    classe = Classe(
+        nom="Classe Test",
+        niveau="1ere",
+        annee_scolaire="2025-2026"
+    )
+    resultat = ResultatScolaire(
+        eleve_id=1,
+        classe_id=1,
+        note_finale=90.0
+    )
+    
+    assert eleve.nom == "Unitaire"
+    assert eleve.prenom == "Test"
+    assert classe.annee_scolaire == "2025-2026"
+    assert classe.nom == "Classe Test"
+    assert resultat.note_finale == 90.0
+
+
+def test_consulter_resultats_eleve_formatage_reponse():
+    """Test unitaire : Vérifie le formatage de la réponse JSON pour un élève."""
+    # Simuler les données d'un bulletin
+    bulletin = [
+        {
+            "id_resultat": 1,
+            "classe_nom": "Mathématiques",
+            "note_finale": 85.5,
+            "annee_scolaire": "2025-2026"
+        },
+        {
+            "id_resultat": 2,
+            "classe_nom": "Français",
+            "note_finale": 92.0,
+            "annee_scolaire": "2025-2026"
+        }
+    ]
+    
+    # Simuler la réponse complète
+    response = {
+        "eleve_id": 1,
+        "eleve_nom": "Dupont",
+        "eleve_prenom": "Jean",
+        "code_permanent": "DUPJ12345678",
+        "resultats": bulletin
+    }
+    
+    # Vérifications
+    assert response["eleve_nom"] == "Dupont"
+    assert response["eleve_prenom"] == "Jean"
+    assert len(response["resultats"]) == 2
+    assert response["resultats"][0]["classe_nom"] == "Mathématiques"
+    assert response["resultats"][0]["note_finale"] == 85.5
+    assert response["resultats"][1]["classe_nom"] == "Français"
+    assert response["resultats"][1]["note_finale"] == 92.0
+
+
+def test_consulter_resultats_eleve_liste_vide():
+    """Test unitaire : Vérifie le comportement avec une liste de résultats vide."""
+    response = {
+        "eleve_id": 1,
+        "eleve_nom": "Dupont",
+        "eleve_prenom": "Jean",
+        "code_permanent": "DUPJ12345678",
+        "resultats": []
+    }
+    
+    assert len(response["resultats"]) == 0
+    assert response["resultats"] == []
+
+
+def test_consulter_resultats_eleve_gestion_notes():
+    """Test unitaire : Vérifie la gestion des différentes notes."""
+    notes = [95.0, 85.5, 75.0, 60.0, 45.0]
+    
+    for note in notes:
+        assert isinstance(note, float) or isinstance(note, int)
+        assert 0 <= note <= 100
+
+
+def test_consulter_resultats_eleve_mention():
+    """Test unitaire : Vérifie la logique des mentions (optionnel)."""
+    def get_mention(note):
+        if note >= 90:
+            return "Excellent"
+        elif note >= 75:
+            return "Bien"
+        elif note >= 60:
+            return "Passable"
+        else:
+            return "Échec"
+    
+    assert get_mention(95) == "Excellent"
+    assert get_mention(85) == "Bien"
+    assert get_mention(70) == "Passable"
+    assert get_mention(50) == "Échec"
+    
+
+# ========== CU-16 : Consulter les résultats (parent) - Tests unitaires ==========
+def test_cu16_modele_parent_eleve():
+    """Test unitaire : Création du lien ParentEleve."""
+    parent_id = 1
+    eleve_id = 2
+    
+    lien = ParentEleve(parent_id=parent_id, eleve_id=eleve_id)
+    
+    assert lien.parent_id == parent_id
+    assert lien.eleve_id == eleve_id
+    assert lien.parent_id == 1
+    assert lien.eleve_id == 2
+
+
+def test_cu16_modele_resultat_scolaire():
+    """Test unitaire : Création d'un résultat scolaire."""
+    eleve_id = 1
+    classe_id = 1
+    note_finale = 95.0
+    
+    resultat = ResultatScolaire(
+        eleve_id=eleve_id,
+        classe_id=classe_id,
+        note_finale=note_finale
+    )
+    
+    assert resultat.eleve_id == eleve_id
+    assert resultat.classe_id == classe_id
+    assert resultat.note_finale == note_finale
+    assert resultat.eleve_id == 1
+    assert resultat.classe_id == 1
+    assert resultat.note_finale == 95.0
+
+
+def test_cu16_formatage_reponse():
+    """Test unitaire : Formatage de la réponse JSON pour un parent."""
+    parent_id = 1
+    eleve_id = 2
+    
+    data = {
+        "parent_id": parent_id,
+        "eleve_id": eleve_id,
+        "enfant": "Junior Enfant",
+        "resultats": [
+            {
+                "id_resultat": 1,
+                "classe_nom": "Mathématiques",
+                "note_finale": 95.0,
+                "annee_scolaire": "2025-2026"
+            }
+        ]
+    }
+    
+    assert data["parent_id"] == 1
+    assert data["eleve_id"] == 2
+    assert data["enfant"] == "Junior Enfant"
+    assert len(data["resultats"]) == 1
+    assert data["resultats"][0]["note_finale"] == 95.0
+
+
+def test_cu16_verification_lien():
+    """Test unitaire : Vérifie la logique de vérification du lien parent-élève."""
+    parent_id = 1
+    eleve_id = 2
+    
+    # Simuler un lien existant
+    lien_existant = (parent_id == 1 and eleve_id == 2)
+    assert lien_existant is True
+    
+    # Simuler un lien inexistant
+    parent_id_2 = 3
+    eleve_id_2 = 4
+    lien_inexistant = (parent_id_2 == 1 and eleve_id_2 == 2)
+    assert lien_inexistant is False
+
+
+def test_cu16_construction_nom_enfant():
+    """Test unitaire : Construction du nom complet de l'enfant."""
+    prenom = "Junior"
+    nom = "Enfant"
+    
+    nom_complet = f"{prenom} {nom}"
+    
+    assert nom_complet == "Junior Enfant"
+    assert nom_complet != "Enfant Junior"

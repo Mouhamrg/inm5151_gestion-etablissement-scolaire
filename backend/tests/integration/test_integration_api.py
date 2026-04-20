@@ -2,9 +2,19 @@
 Tests d'intégration pour les cas d'utilisation (CU) de l'API backend.
 Chaque test appelle les vrais endpoints HTTP et vérifie la base (SQLite en mémoire).
 """
-import json
 
-from models import Parent, Eleve
+import json
+from models import (
+    Utilisateur,
+    Enseignant,
+    Eleve,
+    Parent,
+    Classe,
+    AffectationEleve,
+    AffectationEnseignant,
+    ParentEleve,
+    ResultatScolaire,
+)
 from database import db
 
 
@@ -22,10 +32,12 @@ class TestCU01Login:
         """Connexion réussie avec identifiant et mot de passe corrects."""
         r = client.post(
             "/api/login",
-            data=json.dumps({
-                "identifiant": utilisateur_admin["identifiant"],
-                "mot_de_passe": utilisateur_admin["mot_de_passe"],
-            }),
+            data=json.dumps(
+                {
+                    "identifiant": utilisateur_admin["identifiant"],
+                    "mot_de_passe": utilisateur_admin["mot_de_passe"],
+                }
+            ),
             content_type="application/json",
         )
         assert r.status_code == 200
@@ -38,10 +50,12 @@ class TestCU01Login:
         """Première connexion : API indique qu'il faut changer le mot de passe."""
         r = client.post(
             "/api/login",
-            data=json.dumps({
-                "identifiant": utilisateur_premiere_connexion["identifiant"],
-                "mot_de_passe": utilisateur_premiere_connexion["mot_de_passe"],
-            }),
+            data=json.dumps(
+                {
+                    "identifiant": utilisateur_premiere_connexion["identifiant"],
+                    "mot_de_passe": utilisateur_premiere_connexion["mot_de_passe"],
+                }
+            ),
             content_type="application/json",
         )
         assert r.status_code == 200
@@ -71,10 +85,12 @@ class TestCU01Login:
         """401 si identifiant inconnu."""
         r = client.post(
             "/api/login",
-            data=json.dumps({
-                "identifiant": "inconnu@test.ca",
-                "mot_de_passe": utilisateur_admin["mot_de_passe"],
-            }),
+            data=json.dumps(
+                {
+                    "identifiant": "inconnu@test.ca",
+                    "mot_de_passe": utilisateur_admin["mot_de_passe"],
+                }
+            ),
             content_type="application/json",
         )
         assert r.status_code == 401
@@ -84,10 +100,12 @@ class TestCU01Login:
         """401 si mot de passe faux."""
         r = client.post(
             "/api/login",
-            data=json.dumps({
-                "identifiant": utilisateur_admin["identifiant"],
-                "mot_de_passe": "mauvais",
-            }),
+            data=json.dumps(
+                {
+                    "identifiant": utilisateur_admin["identifiant"],
+                    "mot_de_passe": "mauvais",
+                }
+            ),
             content_type="application/json",
         )
         assert r.status_code == 401
@@ -105,21 +123,28 @@ class TestCU01ChangerMotDePasse:
         )
         assert r.status_code == 200
         data = r.get_json()
-        assert "modifié" in data.get("message", "").lower() or "succès" in data.get("message", "").lower()
+        assert (
+            "modifié" in data.get("message", "").lower()
+            or "succès" in data.get("message", "").lower()
+        )
 
         # Vérifier qu'on peut se connecter avec le nouveau mot de passe
         r2 = client.post(
             "/api/login",
-            data=json.dumps({
-                "identifiant": utilisateur_premiere_connexion["identifiant"],
-                "mot_de_passe": "nouveau123",
-            }),
+            data=json.dumps(
+                {
+                    "identifiant": utilisateur_premiere_connexion["identifiant"],
+                    "mot_de_passe": "nouveau123",
+                }
+            ),
             content_type="application/json",
         )
         assert r2.status_code == 200
         assert r2.get_json()["premiere_connexion"] is False
 
-    def test_changer_mot_de_passe_sans_body(self, client, utilisateur_premiere_connexion):
+    def test_changer_mot_de_passe_sans_body(
+        self, client, utilisateur_premiere_connexion
+    ):
         r = client.put(
             f"/api/users/{utilisateur_premiere_connexion['id']}/password",
             data=json.dumps({}),
@@ -185,15 +210,22 @@ class TestCU03CreerUtilisateur:
             content_type="application/json",
         )
         assert r.status_code == 400
-        assert "invalide" in r.get_json().get("erreur", "").lower() or "choisir" in r.get_json().get("erreur", "").lower()
+        assert (
+            "invalide" in r.get_json().get("erreur", "").lower()
+            or "choisir" in r.get_json().get("erreur", "").lower()
+        )
 
-    def test_creer_utilisateur_identifiant_deja_existant(self, client, utilisateur_admin):
+    def test_creer_utilisateur_identifiant_deja_existant(
+        self, client, utilisateur_admin
+    ):
         r = client.post(
             "/api/users",
-            data=json.dumps({
-                "identifiant": utilisateur_admin["identifiant"],
-                "role": "eleve",
-            }),
+            data=json.dumps(
+                {
+                    "identifiant": utilisateur_admin["identifiant"],
+                    "role": "eleve",
+                }
+            ),
             content_type="application/json",
         )
         assert r.status_code == 409
@@ -206,10 +238,12 @@ class TestCU04ModifierUtilisateur:
         """Modification identifiant et/ou rôle."""
         r = client.put(
             f"/api/users/{utilisateur_admin['id']}",
-            data=json.dumps({
-                "identifiant": "admin.modif@test.ca",
-                "role": "admin",
-            }),
+            data=json.dumps(
+                {
+                    "identifiant": "admin.modif@test.ca",
+                    "role": "admin",
+                }
+            ),
             content_type="application/json",
         )
         assert r.status_code == 200
@@ -238,6 +272,7 @@ class TestCU05SupprimerUtilisateur:
     def test_supprimer_utilisateur_inexistant(self, client):
         r = client.delete("/api/users/99999")
         assert r.status_code == 404
+
 
 # ========== CU-06 : Lier un compte parent à un ou plusieurs élèves ==========
 class TestCU06LierParentEleve:
@@ -323,21 +358,22 @@ class TestCU10AffecterEleveClasse:
             "/api/affectations/eleve",
             json={
                 "eleve_id": eleve_et_classe["eleve_id"],
-                "classe_id": eleve_et_classe["classe_id"]
-            }
+                "classe_id": eleve_et_classe["classe_id"],
+            },
         )
 
         assert response.status_code == 201
         data = response.get_json()
         assert "message" in data
         assert "affectation_id" in data
-        assert "succès" in data["message"].lower() or "affecté" in data["message"].lower()
+        assert (
+            "succès" in data["message"].lower() or "affecté" in data["message"].lower()
+        )
 
     def test_affecter_eleve_classe_sans_eleve_id(self, client, eleve_et_classe):
         """400 si eleve_id manquant."""
         response = client.post(
-            "/api/affectations/eleve",
-            json={"classe_id": eleve_et_classe["classe_id"]}
+            "/api/affectations/eleve", json={"classe_id": eleve_et_classe["classe_id"]}
         )
         assert response.status_code == 400
         assert "requis" in response.get_json().get("erreur", "").lower()
@@ -345,8 +381,7 @@ class TestCU10AffecterEleveClasse:
     def test_affecter_eleve_classe_sans_classe_id(self, client, eleve_et_classe):
         """400 si classe_id manquant."""
         response = client.post(
-            "/api/affectations/eleve",
-            json={"eleve_id": eleve_et_classe["eleve_id"]}
+            "/api/affectations/eleve", json={"eleve_id": eleve_et_classe["eleve_id"]}
         )
         assert response.status_code == 400
 
@@ -354,7 +389,7 @@ class TestCU10AffecterEleveClasse:
         """404 si élève non trouvé."""
         response = client.post(
             "/api/affectations/eleve",
-            json={"eleve_id": 99999, "classe_id": eleve_et_classe["classe_id"]}
+            json={"eleve_id": 99999, "classe_id": eleve_et_classe["classe_id"]},
         )
         assert response.status_code == 404
         assert "élève non trouvé" in response.get_json().get("erreur", "").lower()
@@ -363,7 +398,7 @@ class TestCU10AffecterEleveClasse:
         """404 si classe non trouvée."""
         response = client.post(
             "/api/affectations/eleve",
-            json={"eleve_id": eleve_et_classe["eleve_id"], "classe_id": 99999}
+            json={"eleve_id": eleve_et_classe["eleve_id"], "classe_id": 99999},
         )
         assert response.status_code == 404
         assert "classe non trouvée" in response.get_json().get("erreur", "").lower()
@@ -375,8 +410,8 @@ class TestCU10AffecterEleveClasse:
             "/api/affectations/eleve",
             json={
                 "eleve_id": eleve_et_classe["eleve_id"],
-                "classe_id": eleve_et_classe["classe_id"]
-            }
+                "classe_id": eleve_et_classe["classe_id"],
+            },
         )
 
         # Deuxième affectation (doit échouer)
@@ -384,8 +419,8 @@ class TestCU10AffecterEleveClasse:
             "/api/affectations/eleve",
             json={
                 "eleve_id": eleve_et_classe["eleve_id"],
-                "classe_id": eleve_et_classe["classe_id"]
-            }
+                "classe_id": eleve_et_classe["classe_id"],
+            },
         )
         assert response.status_code == 409
         assert "déjà affecté" in response.get_json().get("erreur", "").lower()
@@ -400,25 +435,29 @@ class TestCU11AffecterEnseignantClasse:
             json={
                 "enseignant_id": enseignant_et_classe["enseignant_id"],
                 "classe_id": enseignant_et_classe["classe_id"],
-                "matiere": "Mathématiques"  # Ajouté
-            }
+                "matiere": "Mathématiques",  # Ajouté
+            },
         )
         assert response.status_code == 201
 
-    def test_affecter_enseignant_classe_sans_matiere(self, client, enseignant_et_classe):
+    def test_affecter_enseignant_classe_sans_matiere(
+        self, client, enseignant_et_classe
+    ):
         """400 si matière manquante."""
         response = client.post(
             "/api/affectations/enseignant",
             json={
                 "enseignant_id": enseignant_et_classe["enseignant_id"],
-                "classe_id": enseignant_et_classe["classe_id"]
+                "classe_id": enseignant_et_classe["classe_id"],
                 # matiere manquante
-            }
+            },
         )
         assert response.status_code == 400
         assert "matiere requis" in response.get_json().get("erreur", "").lower()
 
-    def test_affecter_enseignant_classe_deja_affecte(self, client, enseignant_et_classe):
+    def test_affecter_enseignant_classe_deja_affecte(
+        self, client, enseignant_et_classe
+    ):
         """409 si l'enseignant est déjà affecté à cette classe."""
         # Première affectation
         client.post(
@@ -426,8 +465,8 @@ class TestCU11AffecterEnseignantClasse:
             json={
                 "enseignant_id": enseignant_et_classe["enseignant_id"],
                 "classe_id": enseignant_et_classe["classe_id"],
-                "matiere": "Mathématiques"
-            }
+                "matiere": "Mathématiques",
+            },
         )
 
         # Deuxième affectation (doit échouer)
@@ -436,13 +475,16 @@ class TestCU11AffecterEnseignantClasse:
             json={
                 "enseignant_id": enseignant_et_classe["enseignant_id"],
                 "classe_id": enseignant_et_classe["classe_id"],
-                "matiere": "Français"  # Même enseignant/classe mais matière différente
-            }
+                "matiere": "Français",  # Même enseignant/classe mais matière différente
+            },
         )
         assert response.status_code == 409
         assert "déjà affecté" in response.get_json().get("erreur", "").lower()
 
-        # ========== CU-13 : Saisir les résultats scolaires ==========
+
+
+
+# ========== CU-13 : Saisir les résultats scolaires ==========
 class TestCU13SaisirResultat:
     def test_saisir_resultat_ok(self, client, eleve_et_classe_pour_resultat):
         """Saisie d'un résultat scolaire réussie."""
@@ -527,10 +569,7 @@ class TestCU13SaisirResultat:
             "classe_id": eleve_et_classe_pour_resultat["classe_id"],
             "note_finale": 85.5
         }
-        # Première saisie
         client.post("/api/resultats", json=payload)
-
-        # Deuxième saisie (doit échouer)
         response = client.post("/api/resultats", json=payload)
         assert response.status_code == 409
         assert "existe déjà" in response.get_json().get("erreur", "").lower()
@@ -556,3 +595,265 @@ class TestCU14ModifierResultat:
         )
         assert response.status_code == 404
         assert "non trouvé" in response.get_json().get("erreur", "").lower()
+
+
+# ========== CU-15 : Consulter ses résultats (élève) ==========
+class TestCU15ConsulterResultatsEleve:
+    def test_consulter_resultats_eleve_ok(self, client):
+        """Test succès : Un élève consulte ses résultats."""
+        with client.application.app_context():
+            u_eleve = Utilisateur(
+                identifiant="eleve.cu15@uqam.ca",
+                mot_de_passe="123",
+                role="eleve",
+                premiere_connexion=False,
+            )
+            db.session.add(u_eleve)
+            db.session.flush()
+
+            eleve = Eleve(
+                code_permanent="CU15ELEVE01",
+                nom="TestEleve",
+                prenom="Jean",
+                utilisateur_id=u_eleve.id,
+            )
+            db.session.add(eleve)
+            db.session.flush()
+
+            classe = Classe(
+                nom="Mathématiques 101",
+                niveau="Secondaire 1",
+                annee_scolaire="2025-2026",
+            )
+            db.session.add(classe)
+            db.session.flush()
+
+            resultat = ResultatScolaire(
+                eleve_id=eleve.id,
+                classe_id=classe.id,
+                note_finale=85.5
+            )
+            db.session.add(resultat)
+            db.session.commit()
+
+            response = client.get(f"/api/eleves/{u_eleve.id}/resultats")
+
+            assert response.status_code == 200
+            data = response.get_json()
+            assert data["eleve_nom"] == "TestEleve"
+            assert data["eleve_prenom"] == "Jean"
+            assert len(data["resultats"]) == 1
+            assert data["resultats"][0]["note_finale"] == 85.5
+            assert data["resultats"][0]["classe_nom"] == "Mathématiques 101"
+
+    def test_consulter_resultats_eleve_sans_resultats(self, client):
+        """Test : Élève sans aucun résultat."""
+        with client.application.app_context():
+            u_eleve = Utilisateur(
+                identifiant="eleve.sans.resultats@uqam.ca",
+                mot_de_passe="123",
+                role="eleve",
+                premiere_connexion=False
+            )
+            db.session.add(u_eleve)
+            db.session.flush()
+
+            eleve = Eleve(
+                code_permanent="SANSNOTE01",
+                nom="SansNote",
+                prenom="Paul",
+                utilisateur_id=u_eleve.id
+            )
+            db.session.add(eleve)
+            db.session.commit()
+
+            response = client.get(f"/api/eleves/{u_eleve.id}/resultats")
+
+            assert response.status_code == 200
+            data = response.get_json()
+            assert data["eleve_nom"] == "SansNote"
+            assert len(data["resultats"]) == 0
+
+    def test_consulter_resultats_eleve_non_trouve(self, client):
+        """Test : Utilisateur n'est pas un élève."""
+        with client.application.app_context():
+            u_parent = Utilisateur(
+                identifiant="parent.cu15@uqam.ca",
+                mot_de_passe="123",
+                role="parent",
+                premiere_connexion=False
+            )
+            db.session.add(u_parent)
+            db.session.commit()
+
+            response = client.get(f"/api/eleves/{u_parent.id}/resultats")
+
+            assert response.status_code == 404
+            assert "élève non trouvé" in response.get_json()["erreur"].lower()
+
+    def test_consulter_resultats_eleve_id_inexistant(self, client):
+        """Test : ID utilisateur inexistant."""
+        response = client.get("/api/eleves/99999/resultats")
+        assert response.status_code == 404
+
+
+# ========== CU-16 : Consulter les résultats (parent) ==========
+class TestCU16ConsulterResultatsParent:
+    def test_consulter_resultats_parent_ok(self, client):
+        """Test succès : Un parent consulte les résultats de son enfant."""
+        with client.application.app_context():
+            u_parent = Utilisateur(
+                identifiant="parent.cu16@uqam.ca",
+                mot_de_passe="123",
+                role="parent",
+                premiere_connexion=False
+            )
+            db.session.add(u_parent)
+            db.session.flush()
+
+            parent = Parent(
+                courriel="parent.cu16@uqam.ca",
+                nom="Parent",
+                prenom="Test",
+                utilisateur_id=u_parent.id
+            )
+            db.session.add(parent)
+            db.session.flush()
+
+            u_eleve = Utilisateur(
+                identifiant="enfant.cu16@uqam.ca",
+                mot_de_passe="123",
+                role="eleve",
+                premiere_connexion=False
+            )
+            db.session.add(u_eleve)
+            db.session.flush()
+
+            eleve = Eleve(
+                code_permanent="CU16ELEVE01",
+                nom="Enfant",
+                prenom="Junior",
+                utilisateur_id=u_eleve.id
+            )
+            db.session.add(eleve)
+            db.session.flush()
+
+            lien = ParentEleve(parent_id=parent.id, eleve_id=eleve.id)
+            db.session.add(lien)
+
+            classe = Classe(
+                nom="Mathématiques",
+                niveau="Secondaire 1",
+                annee_scolaire="2025-2026"
+            )
+            db.session.add(classe)
+            db.session.flush()
+
+            resultat = ResultatScolaire(
+                eleve_id=eleve.id,
+                classe_id=classe.id,
+                note_finale=95.0
+            )
+            db.session.add(resultat)
+            db.session.commit()
+
+            response = client.get(f"/api/parents/{u_parent.id}/enfants/{u_eleve.id}/resultats")
+
+            assert response.status_code == 200
+            data = response.get_json()
+            assert "enfant" in data
+            assert data["enfant"] == "Junior Enfant"
+            assert len(data["resultats"]) == 1
+            assert data["resultats"][0]["note_finale"] == 95.0
+
+    def test_consulter_resultats_parent_acces_refuse(self, client):
+        """Test erreur 403 : Parent essaie de voir les résultats d'un enfant non lié."""
+        with client.application.app_context():
+            u_parent = Utilisateur(
+                identifiant="parent.sanslien@uqam.ca",
+                mot_de_passe="123",
+                role="parent",
+                premiere_connexion=False
+            )
+            db.session.add(u_parent)
+            db.session.flush()
+
+            parent = Parent(
+                courriel="parent.sanslien@uqam.ca",
+                nom="Parent",
+                prenom="Seul",
+                utilisateur_id=u_parent.id
+            )
+            db.session.add(parent)
+
+            u_eleve = Utilisateur(
+                identifiant="enfant.sanslien@uqam.ca",
+                mot_de_passe="123",
+                role="eleve",
+                premiere_connexion=False
+            )
+            db.session.add(u_eleve)
+            db.session.flush()
+
+            eleve = Eleve(
+                code_permanent="SANSLIEN01",
+                nom="SansLien",
+                prenom="Test",
+                utilisateur_id=u_eleve.id
+            )
+            db.session.add(eleve)
+            db.session.commit()
+
+            response = client.get(f"/api/parents/{u_parent.id}/enfants/{u_eleve.id}/resultats")
+
+            assert response.status_code == 403
+
+    def test_consulter_resultats_parent_parent_inexistant(self, client):
+        """Test erreur 404 : Parent n'existe pas."""
+        with client.application.app_context():
+            u_eleve = Utilisateur(
+                identifiant="enfant.existant@uqam.ca",
+                mot_de_passe="123",
+                role="eleve",
+                premiere_connexion=False
+            )
+            db.session.add(u_eleve)
+            db.session.flush()
+
+            eleve = Eleve(
+                code_permanent="ENFANTEX01",
+                nom="Existant",
+                prenom="Enfant",
+                utilisateur_id=u_eleve.id
+            )
+            db.session.add(eleve)
+            db.session.commit()
+
+            response = client.get(f"/api/parents/999/enfants/{u_eleve.id}/resultats")
+
+            assert response.status_code == 404
+
+    def test_consulter_resultats_parent_eleve_inexistant(self, client):
+        """Test erreur 404 : Élève n'existe pas."""
+        with client.application.app_context():
+            u_parent = Utilisateur(
+                identifiant="parent.existant@uqam.ca",
+                mot_de_passe="123",
+                role="parent",
+                premiere_connexion=False
+            )
+            db.session.add(u_parent)
+            db.session.flush()
+
+            parent = Parent(
+                courriel="parent.existant@uqam.ca",
+                nom="Parent",
+                prenom="Existant",
+                utilisateur_id=u_parent.id
+            )
+            db.session.add(parent)
+            db.session.commit()
+
+            response = client.get(f"/api/parents/{u_parent.id}/enfants/999/resultats")
+
+            assert response.status_code == 404
