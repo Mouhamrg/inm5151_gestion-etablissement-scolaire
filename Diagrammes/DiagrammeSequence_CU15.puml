@@ -1,0 +1,41 @@
+@startuml DiagrammeSequence_CU15
+title CU-15 : Consulter ses résultats scolaires
+
+actor Élève as E
+participant "Frontend\nReact" as F
+participant "Backend\nFlask" as B
+database "PostgreSQL\nNeon" as DB
+
+E -> F : Cliquer sur "Mes résultats"
+activate F
+
+F -> B : GET /api/eleves/{user_id}/resultats
+activate B
+
+B -> DB : SELECT * FROM eleve WHERE utilisateur_id = ?
+activate DB
+DB --> B : eleve
+deactivate DB
+
+alt Élève non trouvé
+    B --> F : 404 {"erreur": "Élève non trouvé"}
+    F --> E : Afficher message d'erreur
+else Élève trouvé
+    B -> DB : SELECT * FROM resultat_scolaire WHERE eleve_id = ?
+    activate DB
+    DB --> B : resultats[]
+    deactivate DB
+    
+    B -> DB : SELECT * FROM classe WHERE id IN (...)
+    activate DB
+    DB --> B : classes[]
+    deactivate DB
+    
+    B --> F : 200 {eleve_nom, eleve_prenom, resultats[]}
+    deactivate B
+    
+    F --> E : Afficher liste des résultats\n(classe, année, note)
+end
+
+deactivate F
+@enduml
