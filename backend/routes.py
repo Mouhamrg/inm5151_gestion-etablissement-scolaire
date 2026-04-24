@@ -614,6 +614,28 @@ def creer_resultat():
 # ============================================
 # CU-14 : Modifier les résultats scolaires
 # ============================================
+@api.route("/api/resultats", methods=["GET"])
+def get_resultats():
+    classe_id = request.args.get("classe_id")
+
+    if classe_id:
+        resultats = ResultatScolaire.query.filter_by(classe_id=classe_id).all()
+    else:
+        resultats = ResultatScolaire.query.all()
+
+    result = []
+    for res in resultats:
+        eleve = db.session.get(Eleve, res.eleve_id)
+        result.append({
+            "id": res.id,
+            "eleve_id": res.eleve_id,
+            "nom_eleve": f"{eleve.prenom} {eleve.nom}" if eleve else "Inconnu",
+            "classe_id": res.classe_id,
+            "note_finale": res.note_finale
+        })
+
+    return jsonify(result), 200
+
 @api.route("/api/resultats/<int:resultat_id>", methods=["PUT"])
 def modifier_resultat(resultat_id):
     data = request.json
@@ -638,13 +660,13 @@ def modifier_resultat(resultat_id):
 def consulter_resultats_eleve(user_id):
     # Chercher l'élève par son utilisateur_id
     eleve = Eleve.query.filter_by(utilisateur_id=user_id).first()
-    
+
     if not eleve:
         return jsonify({"erreur": "Élève non trouvé"}), 404
-    
+
     # Récupérer les résultats
     resultats = ResultatScolaire.query.filter_by(eleve_id=eleve.id).all()
-    
+
     # Formater les résultats
     bulletin = []
     for res in resultats:
@@ -655,7 +677,7 @@ def consulter_resultats_eleve(user_id):
             "note_finale": res.note_finale,
             "annee_scolaire": classe.annee_scolaire if classe else "N/A"
         })
-    
+
     return jsonify({
         "eleve_id": eleve.id,
         "eleve_nom": eleve.nom,
@@ -663,7 +685,7 @@ def consulter_resultats_eleve(user_id):
         "code_permanent": eleve.code_permanent,
         "resultats": bulletin
     }), 200
-    
+
 # ============================================
 # CU-16 : Consulter les résultats(parents)
 # ============================================
