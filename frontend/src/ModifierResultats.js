@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-function ModifierResultats() {
+function ModifierResultats({ utilisateur }) {
 
   const [classes, setClasses] = useState([]);
   const [classeId, setClasseId] = useState("");
