@@ -4,13 +4,13 @@ import '@testing-library/jest-dom';
 
 global.fetch = jest.fn();
 
-// On s'assure que les identifiants correspondent à ce que le composant affiche
+// s'assure que les identifiants correspondent à ce que le composant affiche
 const mockEnfants = [
   { id: 1, identifiant: 'eleve1' },
   { id: 2, identifiant: 'eleve2' },
 ];
 
-// On utilise "note_finale", "id_resultat" et "annee_scolaire" comme dans ton composant
+// utilise "note_finale", "id_resultat" et "annee_scolaire" comme dans le composant
 const mockResultatsJohn = [
   {
     id_resultat: 1,

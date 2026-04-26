@@ -90,7 +90,7 @@ describe('Composant CreerUtilisateur', () => {
         fireEvent.change(screen.getByLabelText(/Rôle/i), { target: { value: 'parent' } });
         fireEvent.change(screen.getByLabelText(/Adresse courriel/i), { target: { value: 'parent@test.com' } });
 
-        // AJOUT : Remplir le nom et prénom requis pour un parent
+        // Remplir le nom et prénom requis pour un parent
         fireEvent.change(screen.getByLabelText(/^Nom$/i), { target: { value: 'Doe' } });
         fireEvent.change(screen.getByLabelText(/^Prénom$/i), { target: { value: 'John' } });
 

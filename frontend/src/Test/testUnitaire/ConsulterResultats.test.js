@@ -40,7 +40,7 @@ describe('Composant ConsulterResultats', () => {
     expect(screen.getByText(/Mes résultats/i)).toBeInTheDocument();
 
     await waitFor(() => {
-      // On utilise getAllByText car "Classe A" apparaît deux fois dans le DOM
+
       const classes = screen.getAllByText(/Classe A/i);
       expect(classes).toHaveLength(2);
 

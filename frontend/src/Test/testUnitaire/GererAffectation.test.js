@@ -15,7 +15,7 @@ const mockEleves = [
     { id: 3, nom: 'Grand', prenom: 'Jacques', identifiant: 'eleve2' },
 ];
 
-// CORRECTION ICI : Ajout de "eleve_id: 2" pour que le composant puisse construire l'URL de suppression
+// Ajout de "eleve_id: 2" pour que le composant puisse construire l'URL de suppression
 const mockAffectationsEleves = [
     { id: 10, eleve_id: 2, eleve_nom: 'Paul Petit', classe_nom: 'Classe A' }
 ];

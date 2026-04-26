@@ -2,7 +2,7 @@ import '@testing-library/jest-dom';
 import { render, screen, fireEvent} from '@testing-library/react';
 import LoginPage from '../../LoginPage';
 
-// On isole complètement le composant de l'extérieur (Test Unitaire).
+
 global.fetch = jest.fn();
 
 describe('Tests Unitaires du composant LoginPage', () => {

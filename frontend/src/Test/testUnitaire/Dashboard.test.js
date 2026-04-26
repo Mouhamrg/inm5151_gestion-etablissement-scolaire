@@ -114,6 +114,6 @@ describe('Composant Dashboard', () => {
          fireEvent.click(btnClassesGroup); // Ferme
        });
      }
-     // Il restera le 'Créer' d'Utilisateurs qui est ouvert par defaut (ou fermé si on clique dessus)
+
   });
 });

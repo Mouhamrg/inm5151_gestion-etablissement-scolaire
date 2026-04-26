@@ -7,7 +7,7 @@ global.fetch = jest.fn();
 
 describe('Composant ChangerMotDePasse', () => {
     const mockOnChangementReussi = jest.fn();
-    const testUserId = "123"; // Un faux ID utilisateur pour nos tests
+    const testUserId = "123";
 
     beforeEach(() => {
         // Réinitialisation des mocks avant chaque test
