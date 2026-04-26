@@ -117,7 +117,7 @@ function Dashboard({ utilisateur, onDeconnexion }) {
     if (utilisateur.role === "admin") {
       chargerStats();
     }
-  }, [rafraichir]);
+  }, [rafraichir, utilisateur.role]);
 
   const chargerStats = async () => {
     try {
