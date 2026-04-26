@@ -173,7 +173,7 @@ function Dashboard({ utilisateur, onDeconnexion }) {
       case "saisir-resultats":
         return <SaisirResultats onToast={showToast} />;
       case "modifier-resultats":
-        return <ModifierResultats utilisateur={utilisateur} />;
+        return <ModifierResultats utilisateur={utilisateur} onToast={showToast} />;
       case "consulter-resultats":
         return <ConsulterResultats utilisateur={utilisateur} />;
       case "consulter-resultats-parent":

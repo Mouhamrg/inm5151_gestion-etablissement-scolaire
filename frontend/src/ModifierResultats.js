@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-function ModifierResultats({ utilisateur }) {
+function ModifierResultats({ utilisateur, onToast }) {
 
   const [classes, setClasses] = useState([]);
   const [classeId, setClasseId] = useState("");
@@ -63,15 +63,15 @@ function ModifierResultats({ utilisateur }) {
       const data = await response.json();
 
       if (!response.ok) {
-        alert(data.erreur || "Erreur lors de la modification");
+        onToast(data.erreur || "Erreur lors de la modification", "erreur");
         return;
       }
 
-      alert("Note mise à jour avec succès !");
+      onToast("Note mise à jour avec succès !");
       chargerResultats(classeId);
 
     } catch (err) {
-      alert("Impossible de contacter le serveur.");
+      onToast("Impossible de contacter le serveur.", "erreur");
     }
   };
 
