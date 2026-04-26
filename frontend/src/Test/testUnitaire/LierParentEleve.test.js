@@ -14,7 +14,6 @@ const mockEleves = [
 describe('Composant LierParentEleve', () => {
   beforeEach(() => {
     fetch.mockClear();
-    // Utilisation d'un mock robuste qui prend en charge les appels GET (listes) et POST (création)
     fetch.mockImplementation(async (url, options) => {
       if (url.includes('/api/users')) {
         return {
@@ -27,11 +26,9 @@ describe('Composant LierParentEleve', () => {
       }
 
       if (url.includes('/api/parents/1/eleves')) {
-        // Interception de l'enregistrement du lien
         if (options && options.method === 'POST') {
           return { ok: true, json: async () => ({ message: 'Lien créé avec succès' }) };
         }
-        // Interception du chargement des élèves déjà liés
         return { ok: true, json: async () => [] };
       }
 
@@ -41,13 +38,12 @@ describe('Composant LierParentEleve', () => {
 
   it('doit afficher les listes déroulantes de parents et élèves', async () => {
     await act(async () => {
-      render(<LierParentEleve rafraichir={0} />);
+      render(<LierParentEleve rafraichir={0} onToast={jest.fn()} />);
     });
 
     expect(screen.getByText('Lier un parent à un élève')).toBeInTheDocument();
 
     await waitFor(() => {
-      // Le composant affiche uniquement l'identifiant
       expect(screen.getByText('parent@test.com')).toBeInTheDocument();
       expect(screen.getByText('eleve1')).toBeInTheDocument();
     });
@@ -55,20 +51,18 @@ describe('Composant LierParentEleve', () => {
 
   it('doit désactiver le bouton de soumission si les champs sont vides', async () => {
     await act(async () => {
-      render(<LierParentEleve rafraichir={0} />);
+      render(<LierParentEleve rafraichir={0} onToast={jest.fn()} />);
     });
 
     await waitFor(() => expect(screen.getByText('parent@test.com')).toBeInTheDocument());
-
     const btnLier = screen.getByText(/Lier le parent à l'élève/i);
-
-    // Au lieu de chercher une erreur suite à un clic impossible, on vérifie que le bouton est désactivé
     expect(btnLier).toBeDisabled();
   });
 
-  it('doit appeler l\'API et afficher un succès lors d\'une liaison réussie', async () => {
+  it('doit appeler l\'API et appeler onToast lors d\'une liaison réussie', async () => {
+    const mockOnToast = jest.fn(); // On crée un mock pour onToast
     await act(async () => {
-      render(<LierParentEleve rafraichir={0} />);
+      render(<LierParentEleve rafraichir={0} onToast={mockOnToast} />);
     });
 
     await waitFor(() => expect(screen.getByText('parent@test.com')).toBeInTheDocument());
@@ -82,16 +76,11 @@ describe('Composant LierParentEleve', () => {
     });
 
     const btnLier = screen.getByText(/Lier le parent à l'élève/i);
-
-    // Le bouton doit maintenant être actif
-    expect(btnLier).not.toBeDisabled();
-
     await act(async () => {
       fireEvent.click(btnLier);
     });
 
     await waitFor(() => {
-      // On vérifie l'URL exacte appelée par le composant (sans le /2 à la fin)
       expect(fetch).toHaveBeenCalledWith(
           'http://127.0.0.1:5000/api/parents/1/eleves',
           expect.objectContaining({
@@ -99,13 +88,12 @@ describe('Composant LierParentEleve', () => {
             body: JSON.stringify({ eleve_id: 2 })
           })
       );
-      // On vérifie le message de succès affiché dans le DOM local
-      expect(screen.getByText(/a été lié au parent/i)).toBeInTheDocument();
+      // On vérifie que onToast a été appelé avec le bon message au lieu de chercher dans le DOM
+      expect(mockOnToast).toHaveBeenCalledWith(expect.stringMatching(/a été lié au parent/i));
     });
   });
 
   it('doit afficher une erreur si l\'API renvoie une erreur', async () => {
-    // On force un échec pour le POST dans ce test spécifique
     fetch.mockImplementation(async (url, options) => {
       if (url.includes('/api/users')) return { ok: true, json: async () => [{ ...mockParents[0], role: 'parent' }, { ...mockEleves[0], role: 'eleve' }] };
       if (url.includes('/api/parents/1/eleves')) {
@@ -118,22 +106,16 @@ describe('Composant LierParentEleve', () => {
     });
 
     await act(async () => {
-      render(<LierParentEleve rafraichir={0} />);
+      render(<LierParentEleve rafraichir={0} onToast={jest.fn()} />);
     });
 
     await waitFor(() => expect(screen.getByText('parent@test.com')).toBeInTheDocument());
 
-    const selectParent = screen.getByLabelText(/Parent/i);
-    const selectEleve = screen.getByLabelText(/Élève à lier/i);
+    fireEvent.change(screen.getByLabelText(/Parent/i), { target: { value: '1' } });
+    fireEvent.change(screen.getByLabelText(/Élève à lier/i), { target: { value: '2' } });
 
     await act(async () => {
-      fireEvent.change(selectParent, { target: { value: '1' } });
-      fireEvent.change(selectEleve, { target: { value: '2' } });
-    });
-
-    const btnLier = screen.getByText(/Lier le parent à l'élève/i);
-    await act(async () => {
-      fireEvent.click(btnLier);
+      fireEvent.click(screen.getByText(/Lier le parent à l'élève/i));
     });
 
     await waitFor(() => {

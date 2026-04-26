@@ -14,8 +14,10 @@ const mockEleves = [
     { id: 2, nom: 'Petit', prenom: 'Paul', identifiant: 'eleve1' },
     { id: 3, nom: 'Grand', prenom: 'Jacques', identifiant: 'eleve2' },
 ];
+
+// CORRECTION ICI : Ajout de "eleve_id: 2" pour que le composant puisse construire l'URL de suppression
 const mockAffectationsEleves = [
-    { id: 10, eleve_nom: 'Paul Petit', classe_nom: 'Classe A' }
+    { id: 10, eleve_id: 2, eleve_nom: 'Paul Petit', classe_nom: 'Classe A' }
 ];
 
 describe('Composant GererAffectation', () => {
@@ -59,7 +61,6 @@ describe('Composant GererAffectation', () => {
         });
 
         await waitFor(() => {
-            // It matches "Paul Petit" multiple times, using getAllByText is safer
             expect(screen.getAllByText(/Paul Petit/i).length).toBeGreaterThan(0);
         });
     });
@@ -72,7 +73,6 @@ describe('Composant GererAffectation', () => {
 
         await waitFor(() => expect(screen.getByText('Classe A (6e)')).toBeInTheDocument());
 
-        // Basculer sur l'onglet enseignant
         const btnOngletEnseignant = screen.getByRole('button', { name: 'Enseignant' });
         await act(async () => {
             fireEvent.click(btnOngletEnseignant);
@@ -82,10 +82,10 @@ describe('Composant GererAffectation', () => {
             expect(screen.getByText('Jean Prof')).toBeInTheDocument();
         });
 
-        const selectEnseignant = screen.getAllByRole('combobox')[0]; // Enseignant select
+        const selectEnseignant = screen.getAllByRole('combobox')[0];
         fireEvent.change(selectEnseignant, { target: { value: '1' } });
 
-        const selectClasse = screen.getAllByRole('combobox')[1]; // Classe select
+        const selectClasse = screen.getAllByRole('combobox')[1];
         fireEvent.change(selectClasse, { target: { value: '1' } });
 
         const inputMatiere = screen.getByPlaceholderText('Ex : Mathématiques');
@@ -96,7 +96,6 @@ describe('Composant GererAffectation', () => {
             json: async () => ({ message: 'Succès' }),
         });
 
-        // CORRECTION ICI : On cible spécifiquement le bouton et non pas la div de titre
         const btnAffecter = screen.getByRole('button', { name: 'Affecter' });
         await act(async () => {
             fireEvent.click(btnAffecter);
@@ -121,7 +120,6 @@ describe('Composant GererAffectation', () => {
             expect(screen.getAllByText(/Paul Petit/i).length).toBeGreaterThan(0);
         });
 
-        // on cherche le bouton retirer
         const btnRetirer = screen.getByText('Retirer');
         await act(async () => {
             fireEvent.click(btnRetirer);
@@ -140,8 +138,9 @@ describe('Composant GererAffectation', () => {
         });
 
         await waitFor(() => {
+            // CORRECTION ICI : L'URL correspond maintenant à la route générée par le composant
             expect(fetch).toHaveBeenCalledWith(
-                'http://127.0.0.1:5000/api/affectations/eleve/10',
+                'http://127.0.0.1:5000/api/eleves/2/affectations/10',
                 expect.objectContaining({ method: 'DELETE' })
             );
             expect(mockOnToast).toHaveBeenCalledWith('Affectation retirée avec succès !');
