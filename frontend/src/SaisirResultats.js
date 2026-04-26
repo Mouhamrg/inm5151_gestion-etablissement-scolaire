@@ -10,8 +10,16 @@ function SaisirResultats({ onToast }) {
 
   useEffect(() => {
     chargerClasses();
-    chargerEleves();
   }, []);
+
+  useEffect(() => {
+    if (classeId) {
+      chargerElevesParClasse(classeId);
+      setEleveId("");
+    } else {
+      setEleves([]);
+    }
+  }, [classeId]);
 
   const chargerClasses = async () => {
     try {
@@ -23,13 +31,16 @@ function SaisirResultats({ onToast }) {
     }
   };
 
-  const chargerEleves = async () => {
+  const chargerElevesParClasse = async (id) => {
     try {
-      const response = await fetch("http://127.0.0.1:5000/api/eleves");
+      const response = await fetch("http://127.0.0.1:5000/api/affectations/eleve");
       const data = await response.json();
-      setEleves(data);
+      const elevesClasse = data
+        .filter((a) => a.classe_id === parseInt(id))
+        .map((a) => ({ id: a.eleve_id, nom: a.eleve_nom }));
+      setEleves(elevesClasse);
     } catch (err) {
-      console.error("Erreur chargement élèves", err);
+      console.error("Erreur chargement élèves par classe", err);
     }
   };
 
@@ -92,7 +103,7 @@ function SaisirResultats({ onToast }) {
             <option value="">-- Sélectionner un élève --</option>
             {eleves.map((eleve) => (
               <option key={eleve.id} value={eleve.id}>
-                {eleve.prenom} {eleve.nom}
+                {eleve.nom}
               </option>
             ))}
           </select>

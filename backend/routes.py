@@ -283,11 +283,14 @@ def supprimer_utilisateur(user_id):
         eleve = Eleve.query.filter_by(utilisateur_id=user_id).first()
         if eleve:
             ParentEleve.query.filter_by(eleve_id=eleve.id).delete()
+            AffectationEleve.query.filter_by(eleve_id=eleve.id).delete()
+            ResultatScolaire.query.filter_by(eleve_id=eleve.id).delete()
             db.session.delete(eleve)
 
     elif user.role == "enseignant":
         enseignant = Enseignant.query.filter_by(utilisateur_id=user_id).first()
         if enseignant:
+            AffectationEnseignant.query.filter_by(enseignant_id=enseignant.id).delete()
             db.session.delete(enseignant)
 
     elif user.role == "parent":
@@ -314,8 +317,8 @@ def get_eleves_parent(parent_id):
     liens = ParentEleve.query.filter_by(parent_id=parent.id).all()
     eleves = []
     for lien in liens:
-        eleve = Eleve.query.get(lien.eleve_id)
-        utilisateur = Utilisateur.query.get(eleve.utilisateur_id)
+        eleve = db.session.get(Eleve, lien.eleve_id)
+        utilisateur = db.session.get(Utilisateur, eleve.utilisateur_id)
         eleves.append({"id": utilisateur.id, "identifiant": utilisateur.identifiant})
 
     return jsonify(eleves), 200
@@ -383,11 +386,11 @@ def creer_classe():
 
     # Vérifier si la classe existe déjà
     classe_existante = Classe.query.filter_by(
-        nom=data["nom"], annee_scolaire=data["annee_scolaire"]
+        nom=data["nom"], niveau=data["niveau"], annee_scolaire=data["annee_scolaire"]
     ).first()
     if classe_existante:
         return jsonify(
-            {"erreur": "Cette classe existe déjà pour cette année scolaire"}
+            {"erreur": "Cette classe existe déjà pour ce niveau et cette année scolaire"}
         ), 409
 
     # Créer la classe
@@ -410,7 +413,7 @@ def modifier_classe(classe_id):
     data = request.json
 
     # Chercher la classe
-    classe = Classe.query.get(classe_id)
+    classe = db.session.get(Classe, classe_id)
 
     if not classe:
         return jsonify({"erreur": "Classe non trouvée"}), 404
@@ -434,14 +437,15 @@ def modifier_classe(classe_id):
 @api.route("/api/classes/<int:classe_id>", methods=["DELETE"])
 def supprimer_classe(classe_id):
     # Chercher la classe
-    classe = Classe.query.get(classe_id)
+    classe = db.session.get(Classe, classe_id)
 
     if not classe:
         return jsonify({"erreur": "Classe non trouvée"}), 404
 
-    # supprimer les affectations liées à la classe
+    # supprimer les affectations et résultats liés à la classe
     AffectationEleve.query.filter_by(classe_id=classe_id).delete()
     AffectationEnseignant.query.filter_by(classe_id=classe_id).delete()
+    ResultatScolaire.query.filter_by(classe_id=classe_id).delete()
 
     db.session.delete(classe)
     db.session.commit()
@@ -568,6 +572,70 @@ def supprimer_affectation_enseignant(enseignant_id, affectation_id):
     return jsonify(
         {"message": "Affectation de l'enseignant supprimée avec succès"}
     ), 200
+
+# ============================================
+# CU-12 (support) : Lister les affectations existantes
+# ============================================
+@api.route("/api/affectations/eleve", methods=["GET"])
+def get_affectations_eleves():
+    affectations = AffectationEleve.query.all()
+    result = []
+    for a in affectations:
+        eleve = db.session.get(Eleve, a.eleve_id)
+        classe = db.session.get(Classe, a.classe_id)
+        result.append({
+            "id": a.id,
+            "eleve_id": a.eleve_id,
+            "eleve_nom": f"{eleve.prenom} {eleve.nom}" if eleve else "Inconnu",
+            "classe_id": a.classe_id,
+            "classe_nom": classe.nom if classe else "Inconnue",
+        })
+    return jsonify(result), 200
+
+
+@api.route("/api/affectations/enseignant", methods=["GET"])
+def get_affectations_enseignants():
+    affectations = AffectationEnseignant.query.all()
+    result = []
+    for a in affectations:
+        enseignant = db.session.get(Enseignant, a.enseignant_id)
+        classe = db.session.get(Classe, a.classe_id)
+        result.append({
+            "id": a.id,
+            "enseignant_id": a.enseignant_id,
+            "enseignant_nom": f"{enseignant.prenom} {enseignant.nom}" if enseignant else "Inconnu",
+            "classe_id": a.classe_id,
+            "classe_nom": classe.nom if classe else "Inconnue",
+            "matiere": a.matiere,
+        })
+    return jsonify(result), 200
+
+
+# ============================================
+# CU-14 (support) : Lister les résultats par classe
+# ============================================
+@api.route("/api/resultats", methods=["GET"])
+def get_resultats_classe():
+    classe_id = request.args.get("classe_id")
+    if not classe_id:
+        return jsonify({"erreur": "classe_id requis"}), 400
+
+    classe = db.session.get(Classe, int(classe_id))
+    if not classe:
+        return jsonify({"erreur": "Classe non trouvée"}), 404
+
+    resultats = ResultatScolaire.query.filter_by(classe_id=classe_id).all()
+    result = []
+    for r in resultats:
+        eleve = db.session.get(Eleve, r.eleve_id)
+        result.append({
+            "id": r.id,
+            "eleve_id": r.eleve_id,
+            "nom_eleve": f"{eleve.prenom} {eleve.nom}" if eleve else "Inconnu",
+            "note_finale": r.note_finale,
+        })
+    return jsonify(result), 200
+
 
 # ============================================
 # CU-13 : Saisir les résultats scolaires

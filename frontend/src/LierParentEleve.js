@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-function LierParentEleve({ rafraichir }) {
+function LierParentEleve({ rafraichir, onToast }) {
   const [parents, setParents] = useState([]);
   const [eleves, setEleves] = useState([]);
   const [parentId, setParentId] = useState("");
@@ -110,7 +110,7 @@ function LierParentEleve({ rafraichir }) {
 
       const parentLabel = parents.find((p) => p.id === parseInt(parentId))?.identifiant || "";
       const eleveLabel = eleves.find((el) => el.id === parseInt(eleveId))?.identifiant || "";
-      setSucces(`L'élève « ${eleveLabel} » a été lié au parent « ${parentLabel} » avec succès.`);
+      onToast(`L'élève « ${eleveLabel} » a été lié au parent « ${parentLabel} » avec succès.`);
       setEleveId("");
       chargerElevesLies(parentId);
     } catch (err) {

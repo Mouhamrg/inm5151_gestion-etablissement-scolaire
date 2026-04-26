@@ -77,7 +77,7 @@ function GererAffectation({ onToast }) {
         : "http://127.0.0.1:5000/api/affectations/enseignant";
 
       const body = onglet === "eleve"
-        ? { eleve_id: eleveId, classe_id: classeId }
+        ? { eleve_id: parseInt(eleveId), classe_id: parseInt(classeId) }
         : { enseignant_id: parseInt(enseignantId), classe_id: parseInt(classeId), matiere: matiere.trim() };
 
       const response = await fetch(url, {
@@ -97,12 +97,12 @@ function GererAffectation({ onToast }) {
     }
   };
 
-  const handleRetirer = async (affectationId) => {
+  const handleRetirer = async (affectation) => {
     setErreur("");
     try {
       const url = onglet === "eleve"
-        ? `http://127.0.0.1:5000/api/affectations/eleve/${affectationId}`
-        : `http://127.0.0.1:5000/api/affectations/enseignant/${affectationId}`;
+        ? `http://127.0.0.1:5000/api/eleves/${affectation.eleve_id}/affectations/${affectation.id}`
+        : `http://127.0.0.1:5000/api/enseignants/${affectation.enseignant_id}/affectations/${affectation.id}`;
 
       const response = await fetch(url, { method: "DELETE" });
 
@@ -220,7 +220,7 @@ function GererAffectation({ onToast }) {
               {confirmerRetraitId === a.id && (
                 <div className="confirmation-suppression">
                   <span>Confirmer le retrait ?</span>
-                  <button className="btn-confirmer" onClick={() => handleRetirer(a.id)}>Oui</button>
+                  <button className="btn-confirmer" onClick={() => handleRetirer(a)}>Oui</button>
                   <button className="btn-annuler" onClick={() => setConfirmerRetraitId(null)}>Non</button>
                 </div>
               )}
