@@ -14,7 +14,7 @@ describe('Composant CreerUtilisateur', () => {
         render(<CreerUtilisateur />);
         expect(screen.getByText('Créer un compte utilisateur')).toBeInTheDocument();
 
-        const inputIdentifiant =screen.getByLabelText(/Adresse courriel/i);
+        const inputIdentifiant = screen.getByLabelText(/Adresse courriel/i);
         expect(inputIdentifiant).toBeDisabled();
 
         const bouton = screen.getByRole('button', { name: /Créer le compte/i });
@@ -24,10 +24,8 @@ describe('Composant CreerUtilisateur', () => {
     it('doit changer le label et activer le champ quand on sélectionne Élève', () => {
         render(<CreerUtilisateur />);
 
-
         const selectRole = screen.getByLabelText(/Rôle/i);
         fireEvent.change(selectRole, { target: { value: 'eleve' } });
-
 
         const inputIdentifiant = screen.getByLabelText(/Code permanent/i);
         expect(inputIdentifiant).not.toBeDisabled();
@@ -37,7 +35,6 @@ describe('Composant CreerUtilisateur', () => {
     // --- 2. TESTS DE VALIDATION CÔTÉ CLIENT ---
     it('doit afficher une erreur si l\'identifiant est vide à la soumission', () => {
         render(<CreerUtilisateur />);
-
 
         fireEvent.change(screen.getByLabelText(/Rôle/i), { target: { value: 'enseignant' } });
 
@@ -62,15 +59,16 @@ describe('Composant CreerUtilisateur', () => {
         render(<CreerUtilisateur />);
 
         fireEvent.change(screen.getByLabelText(/Rôle/i), { target: { value: 'eleve' } });
-        // On entre un code permanent (qui n'a pas de @)
         fireEvent.change(screen.getByLabelText(/Code permanent/i), { target: { value: 'ABCD12345678' } });
 
-        // On simule une réponse API pour éviter le crash du test
+        // AJOUT : Remplir le nom et prénom requis pour un élève
+        fireEvent.change(screen.getByLabelText(/^Nom$/i), { target: { value: 'Tremblay' } });
+        fireEvent.change(screen.getByLabelText(/^Prénom$/i), { target: { value: 'Marie' } });
+
         fetch.mockResolvedValueOnce({ ok: true, json: async () => ({mot_de_passe_temporaire: "123"}) });
 
         fireEvent.click(screen.getByRole('button', { name: /Créer le compte/i }));
 
-        // On englobe les vérifications dans un waitFor pour laisser le temps au fetch de finir proprement
         await waitFor(() => {
             expect(screen.queryByText('Veuillez entrer une adresse courriel valide.')).not.toBeInTheDocument();
             expect(fetch).toHaveBeenCalledTimes(1);
@@ -79,7 +77,6 @@ describe('Composant CreerUtilisateur', () => {
 
     // --- 3. TESTS D'APPEL API ---
     it('doit afficher le mot de passe temporaire en cas de succès', async () => {
-        // On prépare la réponse du backend Python
         fetch.mockResolvedValueOnce({
             ok: true,
             json: async () => ({
@@ -92,21 +89,25 @@ describe('Composant CreerUtilisateur', () => {
 
         fireEvent.change(screen.getByLabelText(/Rôle/i), { target: { value: 'parent' } });
         fireEvent.change(screen.getByLabelText(/Adresse courriel/i), { target: { value: 'parent@test.com' } });
+
+        // AJOUT : Remplir le nom et prénom requis pour un parent
+        fireEvent.change(screen.getByLabelText(/^Nom$/i), { target: { value: 'Doe' } });
+        fireEvent.change(screen.getByLabelText(/^Prénom$/i), { target: { value: 'John' } });
+
         fireEvent.click(screen.getByRole('button', { name: /Créer le compte/i }));
 
         await waitFor(() => {
-            // Vérification des données envoyées au serveur
+            // AJOUT : Le payload API attend désormais nom et prenom
             expect(fetch).toHaveBeenCalledWith(
                 'http://127.0.0.1:5000/api/users',
                 expect.objectContaining({
                     method: 'POST',
-                    body: JSON.stringify({ identifiant: 'parent@test.com', role: 'parent' })
+                    body: JSON.stringify({ identifiant: 'parent@test.com', role: 'parent', nom: 'Doe', prenom: 'John' })
                 })
             );
 
-            // Vérification de l'affichage du succès et du mot de passe
             expect(screen.getByText(/Compte créé avec succès !/i)).toBeInTheDocument();
-            expect(screen.getByText('Xk9#mP2')).toBeInTheDocument(); // Le mot de passe temporaire
+            expect(screen.getByText('Xk9#mP2')).toBeInTheDocument();
         });
     });
 
@@ -118,6 +119,7 @@ describe('Composant CreerUtilisateur', () => {
 
         render(<CreerUtilisateur />);
 
+        // Pour un "admin", le composant ne requiert ni n'affiche de champs "Nom" et "Prénom"
         fireEvent.change(screen.getByLabelText(/Rôle/i), { target: { value: 'admin' } });
         fireEvent.change(screen.getByLabelText(/Adresse courriel/i), { target: { value: 'admin@test.com' } });
         fireEvent.click(screen.getByRole('button', { name: /Créer le compte/i }));
@@ -127,6 +129,4 @@ describe('Composant CreerUtilisateur', () => {
             expect(screen.queryByText(/Compte créé avec succès !/i)).not.toBeInTheDocument();
         });
     });
-
-
 });
