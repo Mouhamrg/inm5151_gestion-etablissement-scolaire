@@ -484,6 +484,149 @@ class TestCU11AffecterEnseignantClasse:
 
 
 
+# ========== Bug 1 : GET affectations élève et enseignant ==========
+class TestGetAffectations:
+    def test_get_affectations_eleve_vide(self, client):
+        """GET /api/affectations/eleve retourne une liste vide si aucune affectation."""
+        response = client.get("/api/affectations/eleve")
+        assert response.status_code == 200
+        assert response.get_json() == []
+
+    def test_get_affectations_eleve_avec_donnees(self, client, eleve_et_classe):
+        """GET /api/affectations/eleve retourne les affectations existantes."""
+        client.post(
+            "/api/affectations/eleve",
+            json={"eleve_id": eleve_et_classe["eleve_id"], "classe_id": eleve_et_classe["classe_id"]},
+        )
+        response = client.get("/api/affectations/eleve")
+        assert response.status_code == 200
+        data = response.get_json()
+        assert len(data) == 1
+        assert data[0]["eleve_id"] == eleve_et_classe["eleve_id"]
+        assert data[0]["classe_id"] == eleve_et_classe["classe_id"]
+        assert "eleve_nom" in data[0]
+        assert "classe_nom" in data[0]
+
+    def test_get_affectations_enseignant_vide(self, client):
+        """GET /api/affectations/enseignant retourne une liste vide si aucune affectation."""
+        response = client.get("/api/affectations/enseignant")
+        assert response.status_code == 200
+        assert response.get_json() == []
+
+    def test_get_affectations_enseignant_avec_donnees(self, client, enseignant_et_classe):
+        """GET /api/affectations/enseignant retourne les affectations existantes."""
+        client.post(
+            "/api/affectations/enseignant",
+            json={
+                "enseignant_id": enseignant_et_classe["enseignant_id"],
+                "classe_id": enseignant_et_classe["classe_id"],
+                "matiere": "Mathématiques",
+            },
+        )
+        response = client.get("/api/affectations/enseignant")
+        assert response.status_code == 200
+        data = response.get_json()
+        assert len(data) == 1
+        assert data[0]["enseignant_id"] == enseignant_et_classe["enseignant_id"]
+        assert data[0]["matiere"] == "Mathématiques"
+        assert "enseignant_nom" in data[0]
+        assert "classe_nom" in data[0]
+
+
+# ========== Bug 4 : Cascade suppression élève et enseignant ==========
+class TestCascadeSuppressionUtilisateur:
+    def test_supprimer_eleve_supprime_affectations_et_resultats(self, client):
+        """Supprimer un élève supprime ses AffectationEleve et ResultatScolaire."""
+        from models import AffectationEleve, ResultatScolaire
+
+        with client.application.app_context():
+            u = Utilisateur(identifiant="eleve.cascade@test.ca", mot_de_passe="123", role="eleve", premiere_connexion=False)
+            db.session.add(u)
+            db.session.flush()
+            eleve = Eleve(code_permanent="CASC001", nom="Cascade", prenom="Test", utilisateur_id=u.id)
+            db.session.add(eleve)
+            db.session.flush()
+            classe = Classe(nom="Classe Cascade", niveau="1ere", annee_scolaire="2025-2026")
+            db.session.add(classe)
+            db.session.flush()
+            db.session.add(AffectationEleve(eleve_id=eleve.id, classe_id=classe.id))
+            db.session.add(ResultatScolaire(eleve_id=eleve.id, classe_id=classe.id, note_finale=80.0))
+            db.session.commit()
+            user_id = u.id
+            eleve_id = eleve.id
+
+        response = client.delete(f"/api/users/{user_id}")
+        assert response.status_code == 200
+
+        with client.application.app_context():
+            assert AffectationEleve.query.filter_by(eleve_id=eleve_id).count() == 0
+            assert ResultatScolaire.query.filter_by(eleve_id=eleve_id).count() == 0
+
+    def test_supprimer_enseignant_supprime_affectations(self, client):
+        """Supprimer un enseignant supprime ses AffectationEnseignant."""
+        from models import AffectationEnseignant
+
+        with client.application.app_context():
+            u = Utilisateur(identifiant="ens.cascade@test.ca", mot_de_passe="123", role="enseignant", premiere_connexion=False)
+            db.session.add(u)
+            db.session.flush()
+            ens = Enseignant(courriel="ens.cascade@test.ca", nom="Cascade", prenom="Prof", utilisateur_id=u.id)
+            db.session.add(ens)
+            db.session.flush()
+            classe = Classe(nom="Classe Ens Cascade", niveau="2e", annee_scolaire="2025-2026")
+            db.session.add(classe)
+            db.session.flush()
+            db.session.add(AffectationEnseignant(enseignant_id=ens.id, classe_id=classe.id, matiere="Histoire"))
+            db.session.commit()
+            user_id = u.id
+            ens_id = ens.id
+
+        response = client.delete(f"/api/users/{user_id}")
+        assert response.status_code == 200
+
+        with client.application.app_context():
+            assert AffectationEnseignant.query.filter_by(enseignant_id=ens_id).count() == 0
+
+
+# ========== Bug 5 : Cascade suppression classe ==========
+class TestCascadeSuppressionClasse:
+    def test_supprimer_classe_supprime_resultats(self, client, eleve_et_classe_pour_resultat):
+        """Supprimer une classe supprime aussi ses ResultatScolaire."""
+        from models import ResultatScolaire
+
+        with client.application.app_context():
+            db.session.add(ResultatScolaire(
+                eleve_id=eleve_et_classe_pour_resultat["eleve_id"],
+                classe_id=eleve_et_classe_pour_resultat["classe_id"],
+                note_finale=75.0,
+            ))
+            db.session.commit()
+            classe_id = eleve_et_classe_pour_resultat["classe_id"]
+
+        response = client.delete(f"/api/classes/{classe_id}")
+        assert response.status_code == 200
+
+        with client.application.app_context():
+            assert ResultatScolaire.query.filter_by(classe_id=classe_id).count() == 0
+
+
+# ========== Bug 9 : Doublon classe avec niveau différent ==========
+class TestDoublonClasse:
+    def test_creer_deux_classes_meme_nom_niveaux_differents(self, client):
+        """Deux classes avec même nom et année mais niveaux différents sont autorisées."""
+        r1 = client.post("/api/classes", json={"nom": "Mathématiques", "niveau": "Secondaire 1", "annee_scolaire": "2025-2026"})
+        assert r1.status_code == 201
+
+        r2 = client.post("/api/classes", json={"nom": "Mathématiques", "niveau": "Secondaire 2", "annee_scolaire": "2025-2026"})
+        assert r2.status_code == 201
+
+    def test_creer_classe_doublon_exact(self, client):
+        """Même nom, même niveau, même année → 409."""
+        client.post("/api/classes", json={"nom": "Mathématiques", "niveau": "Secondaire 1", "annee_scolaire": "2025-2026"})
+        r2 = client.post("/api/classes", json={"nom": "Mathématiques", "niveau": "Secondaire 1", "annee_scolaire": "2025-2026"})
+        assert r2.status_code == 409
+
+
 # ========== CU-13 : Saisir les résultats scolaires ==========
 class TestCU13SaisirResultat:
     def test_saisir_resultat_ok(self, client, eleve_et_classe_pour_resultat):

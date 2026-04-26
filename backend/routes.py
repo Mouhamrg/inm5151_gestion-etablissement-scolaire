@@ -437,7 +437,7 @@ def modifier_classe(classe_id):
 @api.route("/api/classes/<int:classe_id>", methods=["DELETE"])
 def supprimer_classe(classe_id):
     # Chercher la classe
-    classe = Classe.query.get(classe_id)
+    classe = db.session.get(Classe, classe_id)
 
     if not classe:
         return jsonify({"erreur": "Classe non trouvée"}), 404
