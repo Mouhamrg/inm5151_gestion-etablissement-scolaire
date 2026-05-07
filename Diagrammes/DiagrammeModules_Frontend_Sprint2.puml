@@ -1,0 +1,54 @@
+@startuml DiagrammeModules_Frontend_Sprint2
+
+skinparam component {
+  BackgroundColor #EEF4FF
+  BorderColor #2e6da4
+  ArrowColor #1a3a5c
+}
+skinparam package {
+  BackgroundColor #f0f4ff
+  BorderColor #2e6da4
+  FontColor #1a3a5c
+  FontStyle bold
+}
+
+package "Frontend (React)" {
+
+  package "Authentification" {
+    [index.js] as index
+    [App.js] as App
+    [LoginPage.js] as Login
+    [ChangerMotDePasse.js] as Changer
+  }
+
+  package "Gestion Utilisateurs" {
+    [CreerUtilisateur.js] as Creer
+    [GererUtilisateur.js] as GererUtil
+    [LierParentEleve.js] as Lier
+  }
+
+  package "Gestion Classes" {
+    [CreerClasse.js] as CreerClasse
+    [GererClasse.js] as GererClasse
+  }
+
+  package "Gestion Affectations" {
+    [GererAffectation.js] as GererAff
+  }
+
+  [Dashboard.js] as Dashboard
+
+}
+
+index        --> App
+App          --> Login
+App          --> Dashboard
+Login        --> Changer
+Dashboard    --> Creer
+Dashboard    --> GererUtil
+Dashboard    --> Lier
+Dashboard    --> CreerClasse
+Dashboard    --> GererClasse
+Dashboard    --> GererAff
+
+@enduml

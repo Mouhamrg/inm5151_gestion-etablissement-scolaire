@@ -4,57 +4,34 @@ title CU-16 : Consulter les résultats scolaires de ses enfants
 actor Parent as P
 participant "Frontend\nReact" as F
 participant "Backend\nFlask" as B
-database "PostgreSQL\nNeon" as DB
+database "BD" as DB
 
 P -> F : Cliquer sur "Résultats de mes enfants"
 activate F
+F -> B : GET /api/parents/{parent_id}/eleves
+activate B
+B -> DB : Vérifier parent + récupérer enfants liés
+DB --> B : liste des enfants
+B --> F : 200 {enfants[]}
+deactivate B
+F --> P : Afficher liste des enfants
 
+P -> F : Sélectionner un enfant
 F -> B : GET /api/parents/{parent_id}/enfants/{eleve_id}/resultats
 activate B
 
-B -> DB : SELECT * FROM parent WHERE utilisateur_id = ?
-activate DB
-DB --> B : parent
-deactivate DB
+B -> DB : Vérifier lien parent-élève
+DB --> B : résultat vérification
 
-alt Parent non trouvé
-    B --> F : 404 {"erreur": "Parent non trouvé"}
+alt Accès refusé (404 parent / 404 élève / 403 non lié)
+    B --> F : Erreur
     F --> P : Afficher message d'erreur
-else Parent trouvé
-    B -> DB : SELECT * FROM eleve WHERE utilisateur_id = ?
-    activate DB
-    DB --> B : eleve
-    deactivate DB
-    
-    alt Élève non trouvé
-        B --> F : 404 {"erreur": "Élève non trouvé"}
-        F --> P : Afficher message d'erreur
-    else Élève trouvé
-        B -> DB : SELECT * FROM parent_eleve\nWHERE parent_id = ? AND eleve_id = ?
-        activate DB
-        DB --> B : lien_parente
-        deactivate DB
-        
-        alt Lien non trouvé
-            B --> F : 403 {"erreur": "Accès refusé : vous n'êtes pas lié à cet élève"}
-            F --> P : Afficher message d'erreur
-        else Lien valide
-            B -> DB : SELECT * FROM resultat_scolaire WHERE eleve_id = ?
-            activate DB
-            DB --> B : resultats[]
-            deactivate DB
-            
-            B -> DB : SELECT * FROM classe WHERE id IN (...)
-            activate DB
-            DB --> B : classes[]
-            deactivate DB
-            
-            B --> F : 200 {enfant, resultats[]}
-            deactivate B
-            
-            F --> P : Afficher résultats de l'enfant\n(classe, année, note)
-        end
-    end
+else Accès autorisé
+    B -> DB : SELECT résultats + classes de l'élève
+    DB --> B : résultats[]
+    B --> F : 200 {enfant, résultats[]}
+    deactivate B
+    F --> P : Afficher bulletin\n(classe, année scolaire, note, mention)
 end
 
 deactivate F
